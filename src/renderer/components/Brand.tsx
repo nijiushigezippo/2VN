@@ -1,0 +1,17 @@
+import mark from '../../../resources/brand/2vn.svg';
+
+// Outlined lettering keeps the custom 2VN ligature independent of installed fonts.
+export function Wordmark() {
+  return <svg className="vn-wordmark" viewBox="690 330 746 286" fill="currentColor" aria-label="2VN" role="img">
+    <title>2VN</title>
+    <path d="M691 614C744 562 834.5 486 834.5 412C834.5 365 810 348 781 348C759 348 744 356 738.5 369C753 370 762.5 381 762.5 396C762.5 413 752 424.5 735 424.5C718 424.5 707.5 414 707.5 397C707.5 361 751 332 802 332C857 332 891.5 359 891.5 407C891.5 475 807 519 742 579C794 560 853 571 894 555C915 547 929 536 941 521L942.5 522L899.5 605.5C854 619 779 593 691 614.5Z"/>
+    <path d="M885 337H1010V340.5C977 346 974 360 990 398L1051 538L1108 395C1121 362 1108 346 1082 340.5V337H1234.5L1386.5 520V397C1386.5 358 1373 345 1345.5 340.5V337H1434V340.5C1408 346 1401.5 361 1401.5 399V611.5H1387L1204 392V537C1204 582 1213 599 1249.5 605.5V609.5H1148V605.5C1178 600 1189.5 584 1189.5 539V388C1189.5 366 1180 352 1164.5 344.5C1145 347 1135 357 1124 384L1035.5 611.5H1025L923 375C915 357 903 344 885 340.5Z"/>
+  </svg>;
+}
+
+export function Brand() {
+  return <span className="vn-brand" title="2VN · To Visual Novel">
+    <img src={mark} alt="" draggable={false}/>
+    <Wordmark/>
+  </span>;
+}

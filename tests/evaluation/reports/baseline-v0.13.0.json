@@ -1,0 +1,4501 @@
+{
+  "schemaVersion": 1,
+  "id": "quality-20261219105746657-e1fbf1b6",
+  "createdAt": "2026-12-19T10:57:46.657Z",
+  "title": "V0.13.0 离线合成回归",
+  "rules": "inkscene-quality/1",
+  "appVersion": "0.13.0",
+  "pipelineRevision": "0.13.0/18",
+  "setFingerprint": "22974551ec282d11e5d572dabdc45b090ac76533297f7ab8144a383cef25fcaa",
+  "configurationFingerprint": "2a8625c5699301ec9abe967bc4da0ece7b6e4ce4f8da08c0655fb59dc0d2088e",
+  "private": false,
+  "samples": [
+    {
+      "id": "night-shift",
+      "projectId": "proj-quality-night-shift",
+      "title": "渡口值班",
+      "sourceFingerprint": "f953b0285cf562deabd2d616c88e362c40e4374217bffb24bbc3cc542330407b",
+      "mode": "offline-replay",
+      "metrics": {
+        "sourceIntegrity": {
+          "numerator": 13,
+          "denominator": 13,
+          "value": 1,
+          "unit": "ratio",
+          "note": "逐条比较最终实时 Ren’Py 语句。全书硬门 sourceExact 同时检查静态导出与段落。"
+        },
+        "sourceExact": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layoutWhitespace": {
+          "numerator": 16,
+          "denominator": null,
+          "value": 16,
+          "unit": "count"
+        },
+        "presentationSegments": {
+          "numerator": 14,
+          "denominator": null,
+          "value": 14,
+          "unit": "count"
+        },
+        "identityPrecision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "identityRecall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "aliasPrecision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "aliasRecall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "duplicateIdentities": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "mergedDistinctIdentities": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "dialogueType": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "thoughtAccuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "speakerAccuracy": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "speakerCoverage": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8,
+          "unit": "ratio"
+        },
+        "unknownSpeaker": {
+          "numerator": 1,
+          "denominator": 5,
+          "value": 0.2,
+          "unit": "ratio"
+        },
+        "emotionAccuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "emotionCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "dialogueAnnotationCoverage": {
+          "numerator": 5,
+          "denominator": 7,
+          "value": 0.7142857142857143,
+          "unit": "ratio"
+        },
+        "degradedDialogue": {
+          "numerator": 2,
+          "denominator": 7,
+          "value": 0.2857142857142857,
+          "unit": "ratio"
+        },
+        "locationAccuracy": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "cutPrecision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "cutRecall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "cutF1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "unjustifiedCuts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "missedCuts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "narrativeLayer": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layerConflicts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "duplicateLocations": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "shotTiming": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "visualFocus": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "backgroundStructuralMatch": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "backgroundContentMatch": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "visualCoverage": {
+          "numerator": 0,
+          "denominator": 13,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "reviewedImageCoverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "neutralBackground": {
+          "numerator": 13,
+          "denominator": 13,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "backgroundUnknown": {
+          "numerator": 0,
+          "denominator": 13,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "backgroundExpectedMissing": {
+          "numerator": 3,
+          "denominator": null,
+          "value": 3,
+          "unit": "count"
+        },
+        "unexplainedBackgroundMissing": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "earlyReveals": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count",
+          "note": "仅检查已知规则。本样本没有额外的人工揭露金标。"
+        },
+        "rollbackAgreement": {
+          "numerator": 13,
+          "denominator": 13,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "renderedAgreement": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "portraitConsistency": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "textRequests": {
+          "numerator": 10,
+          "denominator": null,
+          "value": 10,
+          "unit": "count"
+        },
+        "inputTokens": {
+          "numerator": 6841,
+          "denominator": null,
+          "value": 6841,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "outputTokens": {
+          "numerator": 628,
+          "denominator": null,
+          "value": 628,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "reportedInputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "reportedOutputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedInputTokens": {
+          "numerator": 6841,
+          "denominator": null,
+          "value": 6841,
+          "unit": "tokens"
+        },
+        "estimatedOutputTokens": {
+          "numerator": 628,
+          "denominator": null,
+          "value": 628,
+          "unit": "tokens"
+        },
+        "estimatedStages": {
+          "numerator": 10,
+          "denominator": null,
+          "value": 10,
+          "unit": "count"
+        },
+        "stageTime": {
+          "numerator": 57,
+          "denominator": null,
+          "value": 57,
+          "unit": "ms",
+          "note": "阶段耗时之和。"
+        },
+        "cacheHits": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "cacheMisses": {
+          "numerator": 10,
+          "denominator": null,
+          "value": 10,
+          "unit": "count"
+        },
+        "comfySubmissions": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "assetReuses": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "generatedNotAdopted": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "firstReadableTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        },
+        "firstBackgroundTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        }
+      },
+      "units": [
+        {
+          "id": "inkscene_live_u00000000",
+          "paragraphId": "p-0",
+          "chapterId": "ch-1",
+          "start": 0,
+          "end": 17,
+          "text": "顾苓走进渡口值班房。门边挂着旧钟。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [
+            "location · 顾苓走进渡口值班房"
+          ],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-900",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "渡口值班房"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000001",
+          "paragraphId": "p-1",
+          "chapterId": "ch-1",
+          "start": 19,
+          "end": 23,
+          "text": "顾苓说：",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-900",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "渡口值班房"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000002",
+          "paragraphId": "p-1",
+          "chapterId": "ch-1",
+          "start": 23,
+          "end": 30,
+          "text": "“把灯点亮。”",
+          "speaker": "顾苓",
+          "kind": "dialogue",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-900",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "渡口值班房"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": "asset-base-061b053f",
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000003",
+          "paragraphId": "p-1",
+          "chapterId": "ch-1",
+          "start": 30,
+          "end": 35,
+          "text": "林策答道：",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-900",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "渡口值班房"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000004",
+          "paragraphId": "p-1",
+          "chapterId": "ch-1",
+          "start": 35,
+          "end": 40,
+          "text": "“稍等。”",
+          "speaker": "林策",
+          "kind": "dialogue",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-900",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "渡口值班房"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000005",
+          "paragraphId": "p-2",
+          "chapterId": "ch-1",
+          "start": 42,
+          "end": 49,
+          "text": "“油不多了。”",
+          "speaker": "林策",
+          "kind": "dialogue",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-900",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "渡口值班房"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000006",
+          "paragraphId": "p-2",
+          "chapterId": "ch-1",
+          "start": 49,
+          "end": 59,
+          "text": "林策说。她没有回答。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-900",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "渡口值班房"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000007",
+          "paragraphId": "p-3",
+          "chapterId": "ch-1",
+          "start": 61,
+          "end": 65,
+          "text": "顾苓说：",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000008",
+          "paragraphId": "p-3",
+          "chapterId": "ch-1",
+          "start": 65,
+          "end": 70,
+          "text": "先关门吧。",
+          "speaker": "顾苓",
+          "kind": "dialogue",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": "asset-base-061b053f",
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000009",
+          "paragraphId": "p-4",
+          "chapterId": "ch-1",
+          "start": 72,
+          "end": 76,
+          "text": "她心想：",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000010",
+          "paragraphId": "p-4",
+          "chapterId": "ch-1",
+          "start": 76,
+          "end": 83,
+          "text": "还要再等多久？",
+          "speaker": "顾苓",
+          "kind": "inner_monologue",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000011",
+          "paragraphId": "p-5",
+          "chapterId": "ch-1",
+          "start": 85,
+          "end": 92,
+          "text": "“听见了吗？”",
+          "speaker": null,
+          "kind": "dialogue",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000012",
+          "paragraphId": "p-7",
+          "chapterId": "ch-1",
+          "start": 98,
+          "end": 119,
+          "text": "墙面贴着一张旧告示，写的是北码头。钟停了。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "渡口值班房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        }
+      ],
+      "issues": [
+        {
+          "code": "ASSET_MISSING",
+          "projectId": "proj-quality-night-shift",
+          "paragraphId": "p-2",
+          "unitId": "inkscene_live_u00000005",
+          "stage": "background/fallback",
+          "expected": "渡口值班房",
+          "actual": "neutral",
+          "evidence": "“油不多了。”林策说。她没有回答。",
+          "assetIds": [],
+          "reason": "没有可供采用的已生成图片。",
+          "replayable": true
+        },
+        {
+          "code": "ASSET_MISSING",
+          "projectId": "proj-quality-night-shift",
+          "paragraphId": "p-2",
+          "unitId": "inkscene_live_u00000006",
+          "stage": "background/fallback",
+          "expected": "渡口值班房",
+          "actual": "neutral",
+          "evidence": "“油不多了。”林策说。她没有回答。",
+          "assetIds": [],
+          "reason": "没有可供采用的已生成图片。",
+          "replayable": true
+        },
+        {
+          "code": "ASSET_MISSING",
+          "projectId": "proj-quality-night-shift",
+          "paragraphId": "p-7",
+          "unitId": "inkscene_live_u00000012",
+          "stage": "background/fallback",
+          "expected": "渡口值班房",
+          "actual": "neutral",
+          "evidence": "墙面贴着一张旧告示，写的是北码头。钟停了。",
+          "assetIds": [],
+          "reason": "当前场景暂无已采用或可读取的背景图。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-night-shift",
+          "paragraphId": "p-0",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "顾苓走进渡口值班房。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        }
+      ],
+      "stages": [
+        {
+          "window": [
+            0,
+            3
+          ],
+          "stage": "facts",
+          "status": "completed",
+          "requests": 1,
+          "inputTokens": 585,
+          "outputTokens": 105,
+          "elapsedMs": 27,
+          "estimated": true,
+          "cached": false,
+          "reason": null,
+          "cacheReason": "forced"
+        },
+        {
+          "window": [
+            0,
+            3
+          ],
+          "stage": "identity",
+          "status": "completed",
+          "requests": 1,
+          "inputTokens": 349,
+          "outputTokens": 78,
+          "elapsedMs": 2,
+          "estimated": true,
+          "cached": false,
+          "reason": null,
+          "cacheReason": "forced"
+        },
+        {
+          "window": [
+            0,
+            3
+          ],
+          "stage": "dialogue",
+          "status": "degraded",
+          "requests": 1,
+          "inputTokens": 738,
+          "outputTokens": 118,
+          "elapsedMs": 6,
+          "estimated": true,
+          "cached": false,
+          "reason": null,
+          "cacheReason": "forced"
+        },
+        {
+          "window": [
+            0,
+            3
+          ],
+          "stage": "environment",
+          "status": "completed",
+          "requests": 1,
+          "inputTokens": 644,
+          "outputTokens": 115,
+          "elapsedMs": 15,
+          "estimated": true,
+          "cached": false,
+          "reason": null,
+          "cacheReason": "forced"
+        },
+        {
+          "window": [
+            0,
+            3
+          ],
+          "stage": "director",
+          "status": "completed",
+          "requests": 1,
+          "inputTokens": 1264,
+          "outputTokens": 19,
+          "elapsedMs": 1,
+          "estimated": true,
+          "cached": false,
+          "reason": null,
+          "cacheReason": "forced"
+        },
+        {
+          "window": [
+            3,
+            8
+          ],
+          "stage": "facts",
+          "status": "completed",
+          "requests": 1,
+          "inputTokens": 685,
+          "outputTokens": 21,
+          "elapsedMs": 1,
+          "estimated": true,
+          "cached": false,
+          "reason": "当前窗口没有可用原文证据确认的场景，未生成背景提示词。",
+          "cacheReason": "forced"
+        },
+        {
+          "window": [
+            3,
+            8
+          ],
+          "stage": "locations",
+          "status": "completed",
+          "requests": 1,
+          "inputTokens": 514,
+          "outputTokens": 18,
+          "elapsedMs": 1,
+          "estimated": true,
+          "cached": false,
+          "reason": "地点补提完成，当前窗口没有可核验的现实场景。",
+          "cacheReason": "forced"
+        },
+        {
+          "window": [
+            3,
+            8
+          ],
+          "stage": "identity",
+          "status": "completed",
+          "requests": 1,
+          "inputTokens": 287,
+          "outputTokens": 18,
+          "elapsedMs": 0,
+          "estimated": true,
+          "cached": false,
+          "reason": null,
+          "cacheReason": "forced"
+        },
+        {
+          "window": [
+            3,
+            8
+          ],
+          "stage": "dialogue",
+          "status": "degraded",
+          "requests": 1,
+          "inputTokens": 685,
+          "outputTokens": 117,
+          "elapsedMs": 3,
+          "estimated": true,
+          "cached": false,
+          "reason": null,
+          "cacheReason": "forced"
+        },
+        {
+          "window": [
+            3,
+            8
+          ],
+          "stage": "director",
+          "status": "completed",
+          "requests": 1,
+          "inputTokens": 1090,
+          "outputTokens": 19,
+          "elapsedMs": 1,
+          "estimated": true,
+          "cached": false,
+          "reason": null,
+          "cacheReason": "forced"
+        }
+      ],
+      "portraits": [
+        {
+          "characterId": "char-gu",
+          "name": "顾苓",
+          "baseline": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+          "candidate": "431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460"
+        }
+      ],
+      "portraitReviews": [],
+      "coverage": {
+        "match": 0,
+        "acceptable": 0,
+        "mismatch": 0,
+        "neutral_fallback": 13,
+        "missing": 0,
+        "unknown": 0
+      },
+      "uiSpeakerLabels": 5
+    },
+    {
+      "id": "station-weather",
+      "projectId": "proj-quality-station-weather",
+      "title": "河站的两次灯亮",
+      "sourceFingerprint": "3c4a60a70274fc2c2f8fb1018cda748863584692d91e4d634c40d22cd184d309",
+      "mode": "saved-snapshot",
+      "metrics": {
+        "sourceIntegrity": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1,
+          "unit": "ratio",
+          "note": "逐条比较最终实时 Ren’Py 语句。全书硬门 sourceExact 同时检查静态导出与段落。"
+        },
+        "sourceExact": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layoutWhitespace": {
+          "numerator": 6,
+          "denominator": null,
+          "value": 6,
+          "unit": "count"
+        },
+        "presentationSegments": {
+          "numerator": 7,
+          "denominator": null,
+          "value": 7,
+          "unit": "count"
+        },
+        "identityPrecision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "identityRecall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "aliasPrecision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "aliasRecall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "duplicateIdentities": {
+          "numerator": 1,
+          "denominator": null,
+          "value": 1,
+          "unit": "count"
+        },
+        "mergedDistinctIdentities": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "dialogueType": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "thoughtAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "speakerAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "speakerCoverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "unknownSpeaker": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "emotionAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "emotionCoverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "dialogueAnnotationCoverage": {
+          "numerator": 0,
+          "denominator": 7,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "degradedDialogue": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "locationAccuracy": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "cutPrecision": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "cutRecall": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "cutF1": {
+          "numerator": 0,
+          "denominator": 2,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "unjustifiedCuts": {
+          "numerator": 1,
+          "denominator": null,
+          "value": 1,
+          "unit": "count"
+        },
+        "missedCuts": {
+          "numerator": 1,
+          "denominator": null,
+          "value": 1,
+          "unit": "count"
+        },
+        "narrativeLayer": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layerConflicts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "duplicateLocations": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "shotTiming": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "visualFocus": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "backgroundStructuralMatch": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "backgroundContentMatch": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "visualCoverage": {
+          "numerator": 5,
+          "denominator": 7,
+          "value": 0.7142857142857143,
+          "unit": "ratio"
+        },
+        "reviewedImageCoverage": {
+          "numerator": 0,
+          "denominator": 5,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "neutralBackground": {
+          "numerator": 2,
+          "denominator": 7,
+          "value": 0.2857142857142857,
+          "unit": "ratio"
+        },
+        "backgroundUnknown": {
+          "numerator": 5,
+          "denominator": 7,
+          "value": 0.7142857142857143,
+          "unit": "ratio"
+        },
+        "backgroundExpectedMissing": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "unexplainedBackgroundMissing": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "earlyReveals": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count",
+          "note": "仅检查已知规则。本样本没有额外的人工揭露金标。"
+        },
+        "rollbackAgreement": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "renderedAgreement": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "portraitConsistency": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "textRequests": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "inputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "outputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "reportedInputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "reportedOutputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedInputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedOutputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedStages": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "stageTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms",
+          "note": "阶段耗时之和。"
+        },
+        "cacheHits": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "cacheMisses": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "comfySubmissions": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "assetReuses": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "generatedNotAdopted": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "firstReadableTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        },
+        "firstBackgroundTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        }
+      },
+      "units": [
+        {
+          "id": "inkscene_live_u00000000",
+          "paragraphId": "p-0",
+          "chapterId": "ch-1",
+          "start": 0,
+          "end": 6,
+          "text": "第一章 返程",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000001",
+          "paragraphId": "p-1",
+          "chapterId": "ch-1",
+          "start": 7,
+          "end": 25,
+          "text": "纪闻走进河站。正午晴朗，天窗透着光。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "unrevealed",
+              "reason": "场景原文证据尚未全部揭露，旧资产不能提前展示。",
+              "location": "河站"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000002",
+          "paragraphId": "p-2",
+          "chapterId": "ch-1",
+          "start": 26,
+          "end": 45,
+          "text": "老纪检查门闩，没去任何别处。灯影很浅。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "河站",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "河站"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "河站"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "match",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000003",
+          "paragraphId": "p-3",
+          "chapterId": "ch-2",
+          "start": 46,
+          "end": 53,
+          "text": "第二章 去仓房",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "河站",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "河站"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "河站"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000004",
+          "paragraphId": "p-4",
+          "chapterId": "ch-2",
+          "start": 54,
+          "end": 73,
+          "text": "夜里雨落，纪闻回到河站。屋内已经开灯。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "河站",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "河站"
+            },
+            {
+              "sceneId": "scene-2",
+              "assetId": "fixture-bg-2",
+              "fingerprint": "431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460",
+              "result": "unrevealed",
+              "reason": "场景原文证据尚未全部揭露，旧资产不能提前展示。",
+              "location": "河站"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "河站"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000005",
+          "paragraphId": "p-5",
+          "chapterId": "ch-2",
+          "start": 74,
+          "end": 92,
+          "text": "他离开河站，进了砖仓。墙角堆满木箱。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "河站",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-2",
+              "assetId": "fixture-bg-2",
+              "fingerprint": "431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460",
+              "result": "eligible",
+              "reason": null,
+              "location": "河站"
+            },
+            {
+              "sceneId": "scene-3",
+              "assetId": "fixture-bg-3",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "unrevealed",
+              "reason": "场景原文证据尚未全部揭露，旧资产不能提前展示。",
+              "location": "砖仓"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-2",
+            "assetId": "fixture-bg-2",
+            "fingerprint": "431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460",
+            "result": "selected",
+            "reason": null,
+            "location": "河站"
+          },
+          "command": {
+            "background": "fixture-bg-2",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-2。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000006",
+          "paragraphId": "p-6",
+          "chapterId": "ch-2",
+          "start": 93,
+          "end": 109,
+          "text": "远处传来一声汽笛。木箱没有挪动。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "砖仓",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-3",
+              "assetId": "fixture-bg-3",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "砖仓"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-3",
+            "assetId": "fixture-bg-3",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "砖仓"
+          },
+          "command": {
+            "background": "fixture-bg-3",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-3。",
+          "structural": "match",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        }
+      ],
+      "issues": [
+        {
+          "code": "CHARACTER_IDENTITY",
+          "projectId": "proj-quality-station-weather",
+          "paragraphId": null,
+          "unitId": null,
+          "stage": "identity",
+          "expected": "一个角色记录",
+          "actual": "char-ji、char-ji-duplicate",
+          "evidence": null,
+          "assetIds": [
+            "char-ji",
+            "char-ji-duplicate"
+          ],
+          "reason": "纪闻 重复建档。",
+          "replayable": true
+        },
+        {
+          "code": "SCENE_BOUNDARY",
+          "projectId": "proj-quality-station-weather",
+          "paragraphId": "p-6",
+          "unitId": "inkscene_live_u00000006",
+          "stage": "scene/cut",
+          "expected": "同一地点延续",
+          "actual": "换场",
+          "evidence": "远处传来一声汽笛。木箱没有挪动。",
+          "assetIds": [],
+          "reason": "现实换场与金标不一致。",
+          "replayable": true
+        },
+        {
+          "code": "SCENE_BOUNDARY",
+          "projectId": "proj-quality-station-weather",
+          "paragraphId": "p-5",
+          "unitId": null,
+          "stage": "scene/cut",
+          "expected": "原文偏移 85 后应换场",
+          "actual": "同段没有后续阅读单元",
+          "evidence": "进了砖仓。",
+          "assetIds": [],
+          "reason": "当前渲染粒度无法在要求的位置执行换场。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-station-weather",
+          "paragraphId": "p-1",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "纪闻走进河站。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-station-weather",
+          "paragraphId": "p-4",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "纪闻回到河站。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-station-weather",
+          "paragraphId": "p-5",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "进了砖仓。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        }
+      ],
+      "stages": [],
+      "portraits": [],
+      "portraitReviews": [],
+      "coverage": {
+        "match": 2,
+        "acceptable": 0,
+        "mismatch": 0,
+        "neutral_fallback": 2,
+        "missing": 0,
+        "unknown": 3
+      },
+      "uiSpeakerLabels": 0
+    },
+    {
+      "id": "nested-testimony",
+      "projectId": "proj-quality-nested-testimony",
+      "title": "慢钟证词",
+      "sourceFingerprint": "4a37882d4a54663804b8e12b74b798416bd8dfcc536a523b2bcd41fd34b7bc38",
+      "mode": "saved-snapshot",
+      "metrics": {
+        "sourceIntegrity": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1,
+          "unit": "ratio",
+          "note": "逐条比较最终实时 Ren’Py 语句。全书硬门 sourceExact 同时检查静态导出与段落。"
+        },
+        "sourceExact": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layoutWhitespace": {
+          "numerator": 9,
+          "denominator": null,
+          "value": 9,
+          "unit": "count"
+        },
+        "presentationSegments": {
+          "numerator": 10,
+          "denominator": null,
+          "value": 10,
+          "unit": "count"
+        },
+        "identityPrecision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "identityRecall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "aliasPrecision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "aliasRecall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "duplicateIdentities": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "mergedDistinctIdentities": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "dialogueType": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "thoughtAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "speakerAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "speakerCoverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "unknownSpeaker": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "emotionAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "emotionCoverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "dialogueAnnotationCoverage": {
+          "numerator": 0,
+          "denominator": 10,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "degradedDialogue": {
+          "numerator": 10,
+          "denominator": 10,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "locationAccuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "cutPrecision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "cutRecall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "cutF1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "unjustifiedCuts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "missedCuts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "narrativeLayer": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layerConflicts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "duplicateLocations": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "shotTiming": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "visualFocus": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "backgroundStructuralMatch": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "backgroundContentMatch": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "visualCoverage": {
+          "numerator": 6,
+          "denominator": 11,
+          "value": 0.5454545454545454,
+          "unit": "ratio"
+        },
+        "reviewedImageCoverage": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "neutralBackground": {
+          "numerator": 5,
+          "denominator": 11,
+          "value": 0.45454545454545453,
+          "unit": "ratio"
+        },
+        "backgroundUnknown": {
+          "numerator": 6,
+          "denominator": 11,
+          "value": 0.5454545454545454,
+          "unit": "ratio"
+        },
+        "backgroundExpectedMissing": {
+          "numerator": 3,
+          "denominator": null,
+          "value": 3,
+          "unit": "count"
+        },
+        "unexplainedBackgroundMissing": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "earlyReveals": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "rollbackAgreement": {
+          "numerator": 11,
+          "denominator": 11,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "renderedAgreement": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "portraitConsistency": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "textRequests": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "inputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "outputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "reportedInputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "reportedOutputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedInputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedOutputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedStages": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "stageTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms",
+          "note": "阶段耗时之和。"
+        },
+        "cacheHits": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "cacheMisses": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "comfySubmissions": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "assetReuses": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "generatedNotAdopted": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "firstReadableTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        },
+        "firstBackgroundTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        }
+      },
+      "units": [
+        {
+          "id": "inkscene_live_u00000000",
+          "paragraphId": "p-0",
+          "chapterId": "ch-1",
+          "start": 0,
+          "end": 15,
+          "text": "沈葵来到讯问室。她在桌边落座。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "unrevealed",
+              "reason": "场景原文证据尚未全部揭露，旧资产不能提前展示。",
+              "location": "讯问室"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000001",
+          "paragraphId": "p-1",
+          "chapterId": "ch-1",
+          "start": 16,
+          "end": 45,
+          "text": "她开始讲述：那晚，她在旧影院做了一个梦。银廊尽头挂着时钟。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "讯问室"
+            },
+            {
+              "sceneId": "scene-2",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "旧影院"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "讯问室"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000002",
+          "paragraphId": "p-2",
+          "chapterId": "ch-1",
+          "start": 46,
+          "end": 59,
+          "text": "在梦里，她沿着银廊往前走。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "dream",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "irrelevant",
+              "reason": "现实背景与当前叙事层级不一致",
+              "location": "讯问室"
+            },
+            {
+              "sceneId": "scene-2",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "旧影院"
+            },
+            {
+              "sceneId": "scene-3",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "银廊"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前回忆、梦境或转述场景的背景尚未就绪，使用中性画面。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000003",
+          "paragraphId": "p-2",
+          "chapterId": "ch-1",
+          "start": 59,
+          "end": 66,
+          "text": "时钟没有走动。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "dream",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "irrelevant",
+              "reason": "现实背景与当前叙事层级不一致",
+              "location": "讯问室"
+            },
+            {
+              "sceneId": "scene-2",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "旧影院"
+            },
+            {
+              "sceneId": "scene-3",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "银廊"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前回忆、梦境或转述场景的背景尚未就绪，使用中性画面。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000004",
+          "paragraphId": "p-3",
+          "chapterId": "ch-1",
+          "start": 67,
+          "end": 85,
+          "text": "她醒了，仍在旧影院。荧幕上没有图像。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "讯问室"
+            },
+            {
+              "sceneId": "scene-2",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "旧影院"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "讯问室"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000005",
+          "paragraphId": "p-4",
+          "chapterId": "ch-1",
+          "start": 86,
+          "end": 110,
+          "text": "她说完了。此刻，她依然坐在讯问室。门外传来响动。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "讯问室"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "讯问室"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000006",
+          "paragraphId": "p-5",
+          "chapterId": "ch-1",
+          "start": 111,
+          "end": 134,
+          "text": "她掀开纸袋，露出一枚黄铜钥匙。钥匙片上没有字。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "讯问室"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "讯问室"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000007",
+          "paragraphId": "p-6",
+          "chapterId": "ch-1",
+          "start": 135,
+          "end": 151,
+          "text": "她把钥匙收进纸袋。问话接着进行。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "current",
+          "focus": "黄铜钥匙",
+          "shot": "shot-126-144-current-object_focus",
+          "shotRange": [
+            126,
+            144
+          ],
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "irrelevant",
+              "reason": "图片没有当前镜头要求的焦点物件",
+              "location": "讯问室"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "图片没有当前镜头要求的焦点物件",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000008",
+          "paragraphId": "p-7",
+          "chapterId": "ch-1",
+          "start": 152,
+          "end": 178,
+          "text": "她的思绪回到五年前。那时她坐在塔桥上，把手伸进雨里。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "讯问室"
+            },
+            {
+              "sceneId": "scene-4",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "塔桥"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "讯问室"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000009",
+          "paragraphId": "p-8",
+          "chapterId": "ch-1",
+          "start": 179,
+          "end": 204,
+          "text": "五年前的塔桥上，大雨一直下。她把那枚钥匙捡了起来。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "flashback",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "irrelevant",
+              "reason": "现实背景与当前叙事层级不一致",
+              "location": "讯问室"
+            },
+            {
+              "sceneId": "scene-4",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "塔桥"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前回忆、梦境或转述场景的背景尚未就绪，使用中性画面。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000010",
+          "paragraphId": "p-9",
+          "chapterId": "ch-1",
+          "start": 205,
+          "end": 226,
+          "text": "回到现在，沈葵仍坐在讯问室。雨声已经停了。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "讯问室",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "讯问室"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "讯问室"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "match",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        }
+      ],
+      "issues": [
+        {
+          "code": "ASSET_MISSING",
+          "projectId": "proj-quality-nested-testimony",
+          "paragraphId": "p-2",
+          "unitId": "inkscene_live_u00000002",
+          "stage": "background/fallback",
+          "expected": "银廊",
+          "actual": "neutral",
+          "evidence": "在梦里，她沿着银廊往前走。时钟没有走动。",
+          "assetIds": [],
+          "reason": "没有可供采用的已生成图片。",
+          "replayable": true
+        },
+        {
+          "code": "ASSET_MISSING",
+          "projectId": "proj-quality-nested-testimony",
+          "paragraphId": "p-2",
+          "unitId": "inkscene_live_u00000003",
+          "stage": "background/fallback",
+          "expected": "银廊",
+          "actual": "neutral",
+          "evidence": "在梦里，她沿着银廊往前走。时钟没有走动。",
+          "assetIds": [],
+          "reason": "没有可供采用的已生成图片。",
+          "replayable": true
+        },
+        {
+          "code": "ASSET_MISSING",
+          "projectId": "proj-quality-nested-testimony",
+          "paragraphId": "p-8",
+          "unitId": "inkscene_live_u00000009",
+          "stage": "background/fallback",
+          "expected": "塔桥",
+          "actual": "neutral",
+          "evidence": "五年前的塔桥上，大雨一直下。她把那枚钥匙捡了起来。",
+          "assetIds": [],
+          "reason": "没有可供采用的已生成图片。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-nested-testimony",
+          "paragraphId": "p-0",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "沈葵来到讯问室。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-nested-testimony",
+          "paragraphId": "p-3",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "她醒了，仍在旧影院。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-nested-testimony",
+          "paragraphId": "p-4",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "此刻，她依然坐在讯问室。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-nested-testimony",
+          "paragraphId": "p-5",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "露出一枚黄铜钥匙。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-nested-testimony",
+          "paragraphId": "p-6",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "她把钥匙收进纸袋。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        }
+      ],
+      "stages": [],
+      "portraits": [],
+      "portraitReviews": [],
+      "coverage": {
+        "match": 1,
+        "acceptable": 0,
+        "mismatch": 0,
+        "neutral_fallback": 5,
+        "missing": 0,
+        "unknown": 5
+      },
+      "uiSpeakerLabels": 0
+    },
+    {
+      "id": "ambiguous-title",
+      "projectId": "proj-quality-ambiguous-title",
+      "title": "两位梁教授",
+      "sourceFingerprint": "8f63f0246a365ebdd82eaa13527a42293f3f469c5564d2514d49b9fdfc189c77",
+      "mode": "saved-snapshot",
+      "metrics": {
+        "sourceIntegrity": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1,
+          "unit": "ratio",
+          "note": "逐条比较最终实时 Ren’Py 语句。全书硬门 sourceExact 同时检查静态导出与段落。"
+        },
+        "sourceExact": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layoutWhitespace": {
+          "numerator": 3,
+          "denominator": null,
+          "value": 3,
+          "unit": "count"
+        },
+        "presentationSegments": {
+          "numerator": 5,
+          "denominator": null,
+          "value": 5,
+          "unit": "count"
+        },
+        "identityPrecision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "identityRecall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "aliasPrecision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "aliasRecall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "duplicateIdentities": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "mergedDistinctIdentities": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "dialogueType": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "thoughtAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "speakerAccuracy": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "speakerCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "unknownSpeaker": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "emotionAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "emotionCoverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "dialogueAnnotationCoverage": {
+          "numerator": 0,
+          "denominator": 4,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "degradedDialogue": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "locationAccuracy": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "cutPrecision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "cutRecall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "cutF1": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "unjustifiedCuts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "missedCuts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "narrativeLayer": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layerConflicts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "duplicateLocations": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "shotTiming": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "visualFocus": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "backgroundStructuralMatch": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "backgroundContentMatch": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "visualCoverage": {
+          "numerator": 0,
+          "denominator": 5,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "reviewedImageCoverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "neutralBackground": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "backgroundUnknown": {
+          "numerator": 0,
+          "denominator": 5,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "backgroundExpectedMissing": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "unexplainedBackgroundMissing": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "earlyReveals": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count",
+          "note": "仅检查已知规则。本样本没有额外的人工揭露金标。"
+        },
+        "rollbackAgreement": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "renderedAgreement": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "portraitConsistency": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "textRequests": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "inputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "outputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "reportedInputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "reportedOutputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedInputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedOutputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedStages": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "stageTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms",
+          "note": "阶段耗时之和。"
+        },
+        "cacheHits": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "cacheMisses": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "comfySubmissions": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "assetReuses": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "generatedNotAdopted": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "firstReadableTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        },
+        "firstBackgroundTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        }
+      },
+      "units": [
+        {
+          "id": "inkscene_live_u00000000",
+          "paragraphId": "p-0",
+          "chapterId": "ch-1",
+          "start": 0,
+          "end": 21,
+          "text": "梁书原的学生喊他梁教授。梁书原把册子合上。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000001",
+          "paragraphId": "p-1",
+          "chapterId": "ch-1",
+          "start": 22,
+          "end": 41,
+          "text": "梁静仪也被称作梁教授。梁静仪走得很快。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000002",
+          "paragraphId": "p-2",
+          "chapterId": "ch-1",
+          "start": 42,
+          "end": 47,
+          "text": "梁教授说：",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000003",
+          "paragraphId": "p-2",
+          "chapterId": "ch-1",
+          "start": 47,
+          "end": 65,
+          "text": "先等等。到底是哪一位，记录者没有写。",
+          "speaker": "梁教授",
+          "kind": "dialogue",
+          "facts": [],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000004",
+          "paragraphId": "p-3",
+          "chapterId": "ch-1",
+          "start": 66,
+          "end": 84,
+          "text": "天暗了。这个地方叫什么，原文没有写。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        }
+      ],
+      "issues": [
+        {
+          "code": "SPEAKER_ATTRIBUTION",
+          "projectId": "proj-quality-ambiguous-title",
+          "paragraphId": "p-2",
+          "unitId": "p-2-s1",
+          "stage": "dialogue/speaker",
+          "expected": "未知",
+          "actual": "梁教授",
+          "evidence": "先等等。",
+          "assetIds": [],
+          "reason": "说话人需同时符合原文范围、类型与金标中的可接受身份。",
+          "replayable": true
+        }
+      ],
+      "stages": [],
+      "portraits": [],
+      "portraitReviews": [],
+      "coverage": {
+        "match": 0,
+        "acceptable": 0,
+        "mismatch": 0,
+        "neutral_fallback": 5,
+        "missing": 0,
+        "unknown": 0
+      },
+      "uiSpeakerLabels": 1
+    },
+    {
+      "id": "continuity-gap",
+      "projectId": "proj-quality-continuity-gap",
+      "title": "回声库房",
+      "sourceFingerprint": "da1e9f41a9232c3498aabf2d6b5e51eeee01803c7ce40daa4d5fca72d2670c40",
+      "mode": "saved-snapshot",
+      "metrics": {
+        "sourceIntegrity": {
+          "numerator": 9,
+          "denominator": 9,
+          "value": 1,
+          "unit": "ratio",
+          "note": "逐条比较最终实时 Ren’Py 语句。全书硬门 sourceExact 同时检查静态导出与段落。"
+        },
+        "sourceExact": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layoutWhitespace": {
+          "numerator": 6,
+          "denominator": null,
+          "value": 6,
+          "unit": "count"
+        },
+        "presentationSegments": {
+          "numerator": 9,
+          "denominator": null,
+          "value": 9,
+          "unit": "count"
+        },
+        "identityPrecision": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "identityRecall": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "aliasPrecision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "aliasRecall": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "duplicateIdentities": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "mergedDistinctIdentities": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "dialogueType": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "thoughtAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "speakerAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "speakerCoverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "unknownSpeaker": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "emotionAccuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "emotionCoverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "dialogueAnnotationCoverage": {
+          "numerator": 0,
+          "denominator": 7,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "degradedDialogue": {
+          "numerator": 7,
+          "denominator": 7,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "locationAccuracy": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "cutPrecision": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "cutRecall": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "cutF1": {
+          "numerator": 0,
+          "denominator": 1,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "unjustifiedCuts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "missedCuts": {
+          "numerator": 1,
+          "denominator": null,
+          "value": 1,
+          "unit": "count"
+        },
+        "narrativeLayer": {
+          "numerator": 3,
+          "denominator": 3,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "layerConflicts": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "duplicateLocations": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "shotTiming": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "visualFocus": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "backgroundStructuralMatch": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "backgroundContentMatch": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "visualCoverage": {
+          "numerator": 6,
+          "denominator": 9,
+          "value": 0.6666666666666666,
+          "unit": "ratio"
+        },
+        "reviewedImageCoverage": {
+          "numerator": 0,
+          "denominator": 6,
+          "value": 0,
+          "unit": "ratio"
+        },
+        "neutralBackground": {
+          "numerator": 3,
+          "denominator": 9,
+          "value": 0.3333333333333333,
+          "unit": "ratio"
+        },
+        "backgroundUnknown": {
+          "numerator": 6,
+          "denominator": 9,
+          "value": 0.6666666666666666,
+          "unit": "ratio"
+        },
+        "backgroundExpectedMissing": {
+          "numerator": 1,
+          "denominator": null,
+          "value": 1,
+          "unit": "count"
+        },
+        "unexplainedBackgroundMissing": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count"
+        },
+        "earlyReveals": {
+          "numerator": 0,
+          "denominator": null,
+          "value": 0,
+          "unit": "count",
+          "note": "仅检查已知规则。本样本没有额外的人工揭露金标。"
+        },
+        "rollbackAgreement": {
+          "numerator": 9,
+          "denominator": 9,
+          "value": 1,
+          "unit": "ratio"
+        },
+        "renderedAgreement": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "portraitConsistency": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "unit": "ratio"
+        },
+        "textRequests": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "inputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "outputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens",
+          "note": "参考 estimated 或逐阶段记录。"
+        },
+        "reportedInputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "reportedOutputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedInputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedOutputTokens": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "tokens"
+        },
+        "estimatedStages": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "stageTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms",
+          "note": "阶段耗时之和。"
+        },
+        "cacheHits": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "cacheMisses": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "comfySubmissions": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "assetReuses": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "generatedNotAdopted": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "count"
+        },
+        "firstReadableTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        },
+        "firstBackgroundTime": {
+          "numerator": 0,
+          "denominator": null,
+          "value": null,
+          "unit": "ms"
+        }
+      },
+      "units": [
+        {
+          "id": "inkscene_live_u00000000",
+          "paragraphId": "p-0",
+          "chapterId": "ch-1",
+          "start": 0,
+          "end": 16,
+          "text": "许岑走进木库房。窗前有一把椅子。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": null,
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "unrevealed",
+              "reason": "场景原文证据尚未全部揭露，旧资产不能提前展示。",
+              "location": "木库房"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "尚未分析出可验证的地点。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000001",
+          "paragraphId": "p-1",
+          "chapterId": "ch-1",
+          "start": 17,
+          "end": 30,
+          "text": "她检点清单。物件原封不动。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "木库房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "木库房"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "木库房"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000002",
+          "paragraphId": "p-2",
+          "chapterId": "ch-1",
+          "start": 31,
+          "end": 52,
+          "text": "许岑还坐在椅子上。黄昏一到，外面渐渐暗了。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "木库房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "木库房"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "木库房"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "match",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000003",
+          "paragraphId": "p-3",
+          "chapterId": "ch-1",
+          "start": 53,
+          "end": 56,
+          "text": "她说：",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "木库房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "木库房"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "木库房"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "match",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000004",
+          "paragraphId": "p-3",
+          "chapterId": "ch-1",
+          "start": 56,
+          "end": 66,
+          "text": "“海边可能在下雨。”",
+          "speaker": "许岑",
+          "kind": "dialogue",
+          "facts": [],
+          "location": "木库房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "木库房"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "木库房"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "match",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000005",
+          "paragraphId": "p-3",
+          "chapterId": "ch-1",
+          "start": 66,
+          "end": 74,
+          "text": "在这里却没有雨。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "木库房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "木库房"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "木库房"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "match",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000006",
+          "paragraphId": "p-4",
+          "chapterId": "ch-1",
+          "start": 75,
+          "end": 95,
+          "text": "许岑离开库房，来到石门厅。那里只有空墙。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "木库房",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-1",
+              "assetId": "fixture-bg-1",
+              "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+              "result": "eligible",
+              "reason": null,
+              "location": "木库房"
+            },
+            {
+              "sceneId": "scene-2",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "石门厅"
+            }
+          ],
+          "selected": {
+            "sceneId": "scene-1",
+            "assetId": "fixture-bg-1",
+            "fingerprint": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0",
+            "result": "selected",
+            "reason": null,
+            "location": "木库房"
+          },
+          "command": {
+            "background": "fixture-bg-1",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "通过演出条件和资源发布校验，采用场景 scene-1。",
+          "structural": "unknown",
+          "imageContent": "unknown",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000007",
+          "paragraphId": "p-5",
+          "chapterId": "ch-1",
+          "start": 96,
+          "end": 118,
+          "text": "就在石门厅里，她把清单折好。楼梯上一片安静。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "石门厅",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-2",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "石门厅"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        },
+        {
+          "id": "inkscene_live_u00000008",
+          "paragraphId": "p-6",
+          "chapterId": "ch-1",
+          "start": 119,
+          "end": 134,
+          "text": "清单收进衣兜。她没迈出石门厅。",
+          "speaker": null,
+          "kind": "narration",
+          "facts": [],
+          "location": "石门厅",
+          "frame": "current",
+          "focus": null,
+          "shot": null,
+          "shotRange": null,
+          "candidates": [
+            {
+              "sceneId": "scene-2",
+              "assetId": null,
+              "fingerprint": null,
+              "result": "missing",
+              "reason": "没有可供采用的已生成图片。",
+              "location": "石门厅"
+            }
+          ],
+          "selected": null,
+          "command": {
+            "background": "atmosphere:neutral",
+            "portrait": null,
+            "cg": null
+          },
+          "selectionReason": "当前场景暂无已采用或可读取的背景图。",
+          "structural": "neutral_fallback",
+          "imageContent": "neutral_fallback",
+          "reviewNote": null,
+          "rendered": "unobserved"
+        }
+      ],
+      "issues": [
+        {
+          "code": "ASSET_MISSING",
+          "projectId": "proj-quality-continuity-gap",
+          "paragraphId": "p-6",
+          "unitId": "inkscene_live_u00000008",
+          "stage": "background/fallback",
+          "expected": "石门厅",
+          "actual": "neutral",
+          "evidence": "清单收进衣兜。她没迈出石门厅。",
+          "assetIds": [],
+          "reason": "没有可供采用的已生成图片。",
+          "replayable": true
+        },
+        {
+          "code": "SCENE_BOUNDARY",
+          "projectId": "proj-quality-continuity-gap",
+          "paragraphId": "p-4",
+          "unitId": null,
+          "stage": "scene/cut",
+          "expected": "原文偏移 88 后应换场",
+          "actual": "同段没有后续阅读单元",
+          "evidence": "来到石门厅。",
+          "assetIds": [],
+          "reason": "当前渲染粒度无法在要求的位置执行换场。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-continuity-gap",
+          "paragraphId": "p-0",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "许岑走进木库房。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        },
+        {
+          "code": "UNDETERMINED",
+          "projectId": "proj-quality-continuity-gap",
+          "paragraphId": "p-4",
+          "unitId": null,
+          "stage": "gold/timing",
+          "expected": "在标注揭露点后至少有一个阅读单元",
+          "actual": "没有可测单元",
+          "evidence": "来到石门厅。",
+          "assetIds": [],
+          "reason": "金标点在本段末尾或被后续金标覆盖，未纳入准确率。",
+          "replayable": true
+        }
+      ],
+      "stages": [],
+      "portraits": [],
+      "portraitReviews": [],
+      "coverage": {
+        "match": 4,
+        "acceptable": 0,
+        "mismatch": 0,
+        "neutral_fallback": 3,
+        "missing": 0,
+        "unknown": 2
+      },
+      "uiSpeakerLabels": 1
+    }
+  ],
+  "metrics": {
+    "sourceIntegrity": {
+      "numerator": 45,
+      "denominator": 45,
+      "value": 1,
+      "unit": "ratio",
+      "note": "逐条比较最终实时 Ren’Py 语句。全书硬门 sourceExact 同时检查静态导出与段落。"
+    },
+    "sourceExact": {
+      "numerator": 5,
+      "denominator": 5,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "layoutWhitespace": {
+      "numerator": 40,
+      "denominator": null,
+      "value": 40,
+      "unit": "count"
+    },
+    "presentationSegments": {
+      "numerator": 45,
+      "denominator": null,
+      "value": 45,
+      "unit": "count"
+    },
+    "identityPrecision": {
+      "numerator": 8,
+      "denominator": 8,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "identityRecall": {
+      "numerator": 7,
+      "denominator": 7,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "aliasPrecision": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "aliasRecall": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "duplicateIdentities": {
+      "numerator": 1,
+      "denominator": null,
+      "value": 1,
+      "unit": "count"
+    },
+    "mergedDistinctIdentities": {
+      "numerator": 0,
+      "denominator": null,
+      "value": 0,
+      "unit": "count"
+    },
+    "dialogueType": {
+      "numerator": 8,
+      "denominator": 8,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "thoughtAccuracy": {
+      "numerator": 1,
+      "denominator": 1,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "speakerAccuracy": {
+      "numerator": 5,
+      "denominator": 6,
+      "value": 0.8333333333333334,
+      "unit": "ratio"
+    },
+    "speakerCoverage": {
+      "numerator": 5,
+      "denominator": 6,
+      "value": 0.8333333333333334,
+      "unit": "ratio"
+    },
+    "unknownSpeaker": {
+      "numerator": 1,
+      "denominator": 6,
+      "value": 0.16666666666666666,
+      "unit": "ratio"
+    },
+    "emotionAccuracy": {
+      "numerator": 1,
+      "denominator": 1,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "emotionCoverage": {
+      "numerator": 1,
+      "denominator": 1,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "dialogueAnnotationCoverage": {
+      "numerator": 5,
+      "denominator": 35,
+      "value": 0.14285714285714285,
+      "unit": "ratio"
+    },
+    "degradedDialogue": {
+      "numerator": 30,
+      "denominator": 35,
+      "value": 0.8571428571428571,
+      "unit": "ratio"
+    },
+    "locationAccuracy": {
+      "numerator": 9,
+      "denominator": 9,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "cutPrecision": {
+      "numerator": 0,
+      "denominator": 1,
+      "value": 0,
+      "unit": "ratio"
+    },
+    "cutRecall": {
+      "numerator": 0,
+      "denominator": 2,
+      "value": 0,
+      "unit": "ratio"
+    },
+    "cutF1": {
+      "numerator": 0,
+      "denominator": 3,
+      "value": 0,
+      "unit": "ratio"
+    },
+    "unjustifiedCuts": {
+      "numerator": 1,
+      "denominator": null,
+      "value": 1,
+      "unit": "count"
+    },
+    "missedCuts": {
+      "numerator": 2,
+      "denominator": null,
+      "value": 2,
+      "unit": "count"
+    },
+    "narrativeLayer": {
+      "numerator": 11,
+      "denominator": 11,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "layerConflicts": {
+      "numerator": 0,
+      "denominator": null,
+      "value": 0,
+      "unit": "count"
+    },
+    "duplicateLocations": {
+      "numerator": 0,
+      "denominator": null,
+      "value": 0,
+      "unit": "count"
+    },
+    "shotTiming": {
+      "numerator": 1,
+      "denominator": 1,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "visualFocus": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "unit": "ratio"
+    },
+    "backgroundStructuralMatch": {
+      "numerator": 7,
+      "denominator": 7,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "backgroundContentMatch": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "unit": "ratio"
+    },
+    "visualCoverage": {
+      "numerator": 17,
+      "denominator": 45,
+      "value": 0.37777777777777777,
+      "unit": "ratio"
+    },
+    "reviewedImageCoverage": {
+      "numerator": 0,
+      "denominator": 17,
+      "value": 0,
+      "unit": "ratio"
+    },
+    "neutralBackground": {
+      "numerator": 28,
+      "denominator": 45,
+      "value": 0.6222222222222222,
+      "unit": "ratio"
+    },
+    "backgroundUnknown": {
+      "numerator": 17,
+      "denominator": 45,
+      "value": 0.37777777777777777,
+      "unit": "ratio"
+    },
+    "backgroundExpectedMissing": {
+      "numerator": 7,
+      "denominator": null,
+      "value": 7,
+      "unit": "count"
+    },
+    "unexplainedBackgroundMissing": {
+      "numerator": 0,
+      "denominator": null,
+      "value": 0,
+      "unit": "count"
+    },
+    "earlyReveals": {
+      "numerator": 0,
+      "denominator": null,
+      "value": 0,
+      "unit": "count",
+      "note": "仅检查已知规则。本样本没有额外的人工揭露金标。"
+    },
+    "rollbackAgreement": {
+      "numerator": 45,
+      "denominator": 45,
+      "value": 1,
+      "unit": "ratio"
+    },
+    "renderedAgreement": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "unit": "ratio"
+    },
+    "portraitConsistency": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "unit": "ratio"
+    },
+    "textRequests": {
+      "numerator": 10,
+      "denominator": null,
+      "value": 10,
+      "unit": "count"
+    },
+    "inputTokens": {
+      "numerator": 6841,
+      "denominator": null,
+      "value": 6841,
+      "unit": "tokens",
+      "note": "参考 estimated 或逐阶段记录。"
+    },
+    "outputTokens": {
+      "numerator": 628,
+      "denominator": null,
+      "value": 628,
+      "unit": "tokens",
+      "note": "参考 estimated 或逐阶段记录。"
+    },
+    "reportedInputTokens": {
+      "numerator": 0,
+      "denominator": null,
+      "value": null,
+      "unit": "tokens"
+    },
+    "reportedOutputTokens": {
+      "numerator": 0,
+      "denominator": null,
+      "value": null,
+      "unit": "tokens"
+    },
+    "estimatedInputTokens": {
+      "numerator": 6841,
+      "denominator": null,
+      "value": 6841,
+      "unit": "tokens"
+    },
+    "estimatedOutputTokens": {
+      "numerator": 628,
+      "denominator": null,
+      "value": 628,
+      "unit": "tokens"
+    },
+    "estimatedStages": {
+      "numerator": 10,
+      "denominator": null,
+      "value": 10,
+      "unit": "count"
+    },
+    "stageTime": {
+      "numerator": 57,
+      "denominator": null,
+      "value": 57,
+      "unit": "ms",
+      "note": "阶段耗时之和。"
+    },
+    "cacheHits": {
+      "numerator": 0,
+      "denominator": null,
+      "value": 0,
+      "unit": "count"
+    },
+    "cacheMisses": {
+      "numerator": 10,
+      "denominator": null,
+      "value": 10,
+      "unit": "count"
+    },
+    "comfySubmissions": {
+      "numerator": 0,
+      "denominator": null,
+      "value": null,
+      "unit": "count"
+    },
+    "assetReuses": {
+      "numerator": 0,
+      "denominator": null,
+      "value": null,
+      "unit": "count"
+    },
+    "generatedNotAdopted": {
+      "numerator": 0,
+      "denominator": null,
+      "value": null,
+      "unit": "count"
+    },
+    "firstReadableTime": {
+      "numerator": 0,
+      "denominator": null,
+      "value": null,
+      "unit": "ms"
+    },
+    "firstBackgroundTime": {
+      "numerator": 0,
+      "denominator": null,
+      "value": null,
+      "unit": "ms"
+    }
+  },
+  "notes": [
+    "本报告使用人工小说、人工金标、固定模型响应和合成场景字节。",
+    "原生 Ren’Py 渲染与图片内容均需要独立人工观察。"
+  ]
+}

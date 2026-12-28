@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨境 · 书架交互样稿</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101314;--key:#b6dbca;--muted:#a3aba9;--rule:#ffffff18;--serif:SimSun,"Songti SC",serif;--ease:cubic-bezier(.2,.82,.23,1)}
+body{margin:0;background:var(--bg);color:#f3f3ef;font:14px/1.55 "Microsoft YaHei",sans-serif}
+button,input{font:inherit;color:inherit}button{background:none;border:0;border-radius:9px;padding:9px 14px;cursor:pointer;transition:background .16s,color .16s,transform .14s var(--ease);display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
+button:hover{background:#ffffff0d;color:white}button:active{transform:scale(.975)}button:focus-visible,input:focus-visible{outline:2px solid var(--key);outline-offset:3px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p{margin:0}h2{font-size:22px;font-weight:600;letter-spacing:.04em}
+header{border-bottom:1px solid var(--rule)}
+.wrap{width:min(1160px,90%);margin:auto}
+.row,nav,.brand,.actions{display:flex;align-items:center;gap:10px}
+nav{height:76px;color:#c6ccca}.brand{color:#edece2;gap:12px;font:bold 24px var(--serif);letter-spacing:.1em}.brand small{font:11px Georgia;letter-spacing:.23em;color:#b7c2bc}
+.brand svg{width:32px;height:32px;color:var(--key)}.grow{flex:1}
+.sub{color:var(--muted);font-size:13px}.edge{border:1px solid #ffffff27;background:#ffffff04}.edge:hover{background:#ffffff14}
+.main{background:var(--key);color:#11241e;font-weight:600;padding:11px 19px}.main:hover{background:#cfeddd;color:#11241e}
+.hero{position:relative;margin:32px 0 36px;border-radius:18px;isolation:isolate;overflow:hidden;background:#181e1d;min-height:314px;display:flex;align-items:center;padding:35px 4%}
+.hero:before,.hero:after{content:"";position:absolute;inset:0;z-index:-1}
+.hero:before{background:linear-gradient(90deg,#191f1f 0%,#191f1ff2 20%,#191f1f90 41%,#13151320 69%),url("../src/renderer/assets/bookshelf-hero.jpg") center 46%/cover;filter:saturate(.78)}
+.hero:after{box-shadow:inset 0 0 0 1px #ffffff1c;border-radius:inherit}
+.eyebrow{font-size:12px;color:#b1cfc4;letter-spacing:.16em}.eyebrow svg{width:15px}
+h1{font:600 clamp(34px,4vw,52px)/1.3 var(--serif);letter-spacing:.1em;margin:12px 0 8px}
+.chapter{color:#c8ceca;letter-spacing:.06em}.progress{display:flex;align-items:center;gap:14px;margin-top:15px;width:262px;font:13px Georgia;color:var(--key);font-variant-numeric:tabular-nums}
+.track{flex:1;background:#ffffff24;height:3px;border-radius:8px;overflow:hidden}.track i{display:block;height:100%;background:var(--key);width:var(--w)}
+.actions{margin-top:25px}.actions button{height:43px}
+.filters{display:flex;position:relative;isolation:isolate;border:1px solid var(--rule);border-radius:10px;background:#0b0e0f;padding:3px}
+.filters button{font-size:13px;width:74px;padding:6px 0;color:var(--muted);border-radius:7px}
+.filters button[aria-pressed=true]{color:#eff5f2}.filters i{position:absolute;top:3px;left:3px;bottom:3px;width:74px;background:#29302f;border-radius:7px;box-shadow:inset 0 1px #ffffff0f,0 2px 5px #0003;z-index:-1;transition:transform .24s var(--ease)}
+.books{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:22px 0 38px}
+.book{display:block;padding:0;text-align:left;white-space:normal;min-width:0}
+.book:hover{background:none}.sleeve{position:relative;overflow:hidden;border-radius:12px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,var(--tone),#ffffff03 135%);box-shadow:inset 0 0 0 1px #ffffff0a;padding:21px}
+.cover{position:relative;background:var(--cover);box-shadow:0 10px 17px #0006,1px 0 #d9cfb488,3px 0 #15171480;border-radius:2px 4px 4px 2px;isolation:isolate;height:142px;aspect-ratio:.705;overflow:hidden;transition:transform .22s var(--ease)}
+.cover svg{width:100%;height:100%;stroke:none;position:absolute;z-index:-1}
+.cover b{position:absolute;right:15px;top:13px;writing-mode:vertical-rl;font:600 16px var(--serif);letter-spacing:.16em;text-shadow:0 2px 6px #0007;color:#fff8df}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0006,#fff3 3%,#0003 5%,transparent 8%);border:1px solid #fff2}
+.book:hover .cover,.book:focus-visible .cover{transform:translateY(-4px)}
+.book:hover .sleeve:after{opacity:1}.sleeve:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #cfe5da55;opacity:0;transition:opacity .16s}
+.book strong{display:block;margin:13px 0 3px;font-size:16px;font-weight:500}.book .row{font-size:12px;color:var(--muted);justify-content:space-between}
+footer{border-top:1px solid var(--rule);font-size:12px;color:#97a19f;padding:16px 0 22px}
+dialog{background:#191e20;color:inherit;max-width:min(660px,94%);width:100%;padding:26px;border:1px solid #ffffff20;border-radius:18px;box-shadow:0 24px 80px #0008}
+dialog::backdrop{background:#020608a8;backdrop-filter:blur(5px)}dialog[open]{animation:appear .24s var(--ease)}dialog[open]::backdrop{animation:fade .16s}
+@keyframes appear{from{opacity:0;transform:translateY(7px) scale(.99)}}@keyframes fade{from{opacity:0}}
+.close{font-size:24px;line-height:1;color:var(--muted);padding:6px 10px}
+.choices{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 14px;isolation:isolate}
+.choices label{cursor:pointer;border-radius:12px;border:1px solid var(--rule);padding:17px 14px;transition:background .15s}
+.choices label:hover{background:#ffffff04}.choices input{accent-color:var(--key);margin:0 0 0 auto;width:16px;height:16px}
+.choices .row{font-weight:600;font-size:16px}.choices .sub{display:block;margin:12px 0;min-height:65px;line-height:1.65;color:#c1cac7}
+.choices em{font-style:normal;font-size:12px;color:var(--key)}
+.ring{position:absolute;z-index:-1;border:1.5px solid var(--key);border-radius:12px;background:#b6dbca0e;transition:transform .28s var(--ease),width .24s,height .24s;left:0;top:0}
+.footnote{color:#d7c6ae;font-size:13px;margin:14px 0 20px;line-height:1.7}
+.dialogfoot{border-top:1px solid var(--rule);padding-top:19px}
+dialog p{margin-top:10px}.reader{font:21px/2 var(--serif);padding:24px 0}.reader p+p{color:var(--key)}
+#toast{position:fixed;bottom:34px;left:50%;transform:translate(-50%,8px);background:#d9eae1;color:#182824;box-shadow:0 8px 40px #0006;padding:12px 22px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .16s,transform .22s var(--ease)}
+#toast.show{opacity:1;transform:translate(-50%,0)}#search{min-width:0;width:100%;background:#0e1314;border:1px solid #ffffff2b;padding:12px;border-radius:9px;margin:18px 0 10px}
+.result{display:flex;width:100%;justify-content:space-between;text-align:left}.bar{margin:20px 0}.bar .track{margin-top:9px;height:4px}
+#extra{min-height:24px}.auto{display:flex;align-items:center;gap:6px;font-size:13px;color:#c8ccca;accent-color:var(--key)}
+@media(max-width:900px){.books{grid-template-columns:repeat(2,1fr)}.hero{min-height:270px}.wrap{width:92%}}
+@media(max-width:630px){.brand small,nav button span,.count{display:none}.hero{padding:24px;background:#191f1f;margin:18px 0 24px}.hero:before{background-position:64% 47%;opacity:.52}.choices{grid-template-columns:1fr}.choices label{padding:12px}.choices .sub{min-height:0;margin:6px 0}.choices em{display:none}.filters button,.filters i{width:56px}.row{gap:6px}.book .row{flex-wrap:wrap}nav{height:60px;gap:4px}button{padding:8px 10px}.books{gap:16px}h2{font-size:18px}.dialogfoot{flex-wrap:wrap}.actions{gap:6px}.progress{max-width:210px}.actions button{padding-inline:12px}.cover{height:126px}}
+@media(prefers-reduced-motion:reduce){*,*::backdrop{transition:none!important;animation:none!important;transform:none}.book:hover .cover,.book:focus-visible .cover,button:active{transform:none}}
+</style>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 32 32"><path d="M3 5q9-1 13 4 4-5 13-4v20q-9-1-13 3-4-4-13-3zM16 9v19M7 10q4 0 6 2M7 14q4 0 6 2M7 18q4 0 6 2"/><circle cx="23" cy="12" r="3" fill="currentColor" stroke="none"/></svg>墨境<small>INKSCENE</small></div>
+<div class="grow"></div><button onclick="searchBooks()" aria-label="搜索书架" title="搜索书架 Ctrl K"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+<button onclick="tasks()" aria-label="后台任务"><svg viewBox="0 0 24 24"><path d="M4 12h3l3-8 4 16 3-8h3"/></svg><span>后台任务</span></button>
+<button class="edge" onclick="modes(-1)" aria-label="导入小说"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>导入小说</button></nav></header>
+<main class="wrap">
+<section class="hero"><div>
+<div class="eyebrow row"><svg viewBox="0 0 20 20"><path d="M5 2h10v16l-5-4-5 4Z"/></svg>上次读到</div>
+<h1>白夜来信</h1><p class="chapter">第十二章　未寄出的信</p>
+<div class="progress"><div class="track"><i style="--w:42%"></i></div>42%</div>
+<div class="actions"><button class="main" onclick="readBook(0)">继续阅读 <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button class="edge" onclick="details(0)">作品详情</button></div>
+</div></section>
+<div class="row"><h2>我的书架</h2><span class="sub count" id="count"></span><div class="grow"></div><div class="filters" role="group" aria-label="书架筛选"><i></i><button aria-pressed="true">全部</button><button aria-pressed="false">阅读中</button><button aria-pressed="false">已读完</button></div></div>
+<div id="books" class="books"></div>
+<footer class="row">墨境　·　交互样稿<div class="grow"></div>示例数据，仅在本页演示</footer>
+</main>
+<dialog id="panel" aria-labelledby="heading"></dialog><div role="status" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),panel=$('#panel')
+const data=[
+['白夜来信','第十二章　未寄出的信',42,'#414949','#384b4d','#95afaa','夜里两点，信箱响了一声。','信封上的邮戳，竟是明天的日期。',1],
+['雨巷初遇','第三章　青石桥',18,'#344a40','#324f48','#a2ba96','雨水沿屋檐落下，青石桥上没有行人。','一柄旧伞在巷口停住了。',0],
+['海岸以北','第七章　灯塔',67,'#344351','#263955','#96b2cb','海风掀开了值班簿的最后一页。','窗外，熄灭多年的灯塔亮了起来。',1],
+['山中旧事','终章　归途',100,'#504238','#724831','#d1aa7d','父亲栽下的柿树，已经高过院墙。','我放下行李，推开那扇木门。',2]
+]
+const names=['即读模式','畅读模式','制作模式']
+let filter=0,paused=false,clock
+function render(){
+ const entries=data.map((b,i)=>[b,i]).filter(([b])=>filter===0||(filter===1?b[2]<100:b[2]===100))
+ $('#count').textContent=entries.length+' 本'
+ $('#books').innerHTML=entries.map(([b,i])=>`<button class="book" onclick="details(${i})" style="--tone:${b[3]};--cover:${b[4]}"><div class="sleeve"><div class="cover"><svg viewBox="0 0 100 142" aria-hidden="true"><circle cx="${[34,40,27,36][i]}" cy="${[53,70,48,61][i]}" r="${[19,16,10,23][i]}" fill="#f4dfb8" opacity=".88"/>${[
+'<path d="M-5 94 36 55 67 94 99 67 110 145H0" fill="#728882"/><path d="M0 88 25 72 53 98 86 76 101 86V143H0" fill="#344944"/><path d="M0 112 31 94 65 112 100 96V145H0" fill="#142524"/><path stroke="#e9e8ca" d="M20 23h5m-2.5-2.5v5M52 15h3m-1.5-1.5v3"/>',
+'<path fill="#183731" d="M0 71 38 90V145H0M100 65 62 89V145H100"/><path d="M15 142 46 97H54L85 142" fill="#adba98"/><path d="M4 78 38 92 M60 92 100 74 M35 124H65M41 110H59" stroke="#c4ccb6"/>',
+'<path d="M0 89Q22 73 52 84T100 79V145H0" fill="#77999f"/><path d="M0 104Q39 95 65 108T110 99V145H0" fill="#314858"/><path d="M27 93 31 58H38L43 92 M28 58H41L34 51Z" fill="#e2d0b2"/><path d="M9 97H28M31 102H61M18 121H50M62 129H85" stroke="#deceaa"/>',
+'<path d="M0 81 16 69 33 84 72 63 105 82V145H0" fill="#b67b51"/><path d="M0 82 36 99 75 78 105 88V145H0" fill="#684435"/><path d="M0 111 30 98 43 102 58 95 102 113V145H0" fill="#302d29"/><path d="M54 143 45 120 52 104 50 122 67 143" fill="#b89e7b"/>'][i]}</svg><b>${b[0]}</b></div></div><strong>${b[0]}</strong><div class="row"><span>${b[1].split('　')[0]}</span><span>${b[2]===100?'已读完':b[2]+'%'}</span></div></button>`).join('')
+}
+document.querySelectorAll('.filters button').forEach((el,i)=>el.onclick=()=>{
+ filter=i;$('.filters i').style.transform='translateX('+100*i+'%)'
+ document.querySelectorAll('.filters button').forEach(btn=>btn.setAttribute('aria-pressed',btn===el))
+ render()
+})
+function openPanel(title,html){
+ panel.innerHTML='<div class="row"><h2 id="heading">'+title+'</h2><span class="grow"></span><button aria-label="关闭" class="close" onclick="panel.close()">×</button></div>'+html
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0
+}
+function note(t){panel.close();$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(clock);clock=setTimeout(()=>$('#toast').classList.remove('show'),2300)}
+function details(i){
+ const b=data[i]
+ openPanel(b[0],`<p class="sub">${b[1]}　·　${b[2]}%　·　${names[b[8]]}</p><div class="reader">${b[5]}</div><div class="dialogfoot row"><button class="edge" onclick="modes(${i})">切换阅读模式</button><span class="grow"></span><button class="main" onclick="readBook(${i})">${b[2]===100?'重读片段':'继续阅读'}</button></div>`)
+}
+function readBook(i){
+ const b=data[i];openPanel(b[0],`<p class="sub">${b[1]}　·　阅读片段预览</p><div class="reader"><p>${b[5]}</p><p>${b[6]}</p></div><div class="row dialogfoot"><button class="edge" onclick="details(${i})">作品详情</button><span class="grow"></span><button class="main" onclick="panel.close()">回到书架</button></div>`)
+}
+function searchBooks(){
+ openPanel('搜索书架','<input id="search" placeholder="输入书名" aria-label="书名" type="search"><div id="found"></div>')
+ let q=$('#search');q.oninput=()=>{$('#found').innerHTML=data.map((b,i)=>b[0].includes(q.value.trim())?`<button class="result" onclick="details(${i})">${b[0]}<span class="sub">${b[1]}</span></button>`:'').join('')||'<p class="sub">没有找到这本书</p>'};q.oninput();q.focus()
+}
+function tasks(){
+ openPanel('后台任务',`<p class="sub">白夜来信　·　模拟进度</p>${['正文分析','场景与立绘'].map((x,i)=>`<div class="bar"><div class="row">${x}<div class="grow"></div>${i?'8 / 12 张':'638 / 912 段'}</div><div class="track"><i style="--w:${i?66.7:70}%"></i></div></div>`).join('')}<div class="row dialogfoot"><span class="sub" id="state"></span><span class="grow"></span><button class="edge" id="pause"></button></div>`)
+ function refresh(){$('#state').textContent=paused?'已暂停':'正在准备第十三章';$('#pause').textContent=paused?'继续任务':'暂停任务'}
+ $('#pause').onclick=()=>{paused=!paused;refresh()};refresh()
+}
+function ring(){
+ const radio=$('.choices input:checked')
+ if(!radio)return
+ const el=radio.parentElement.parentElement
+ Object.assign($('.ring').style,{transform:'translate('+el.offsetLeft+'px,'+el.offsetTop+'px)',width:el.offsetWidth+'px',height:el.offsetHeight+'px'})
+}
+function modes(i){
+ const imp=i===-1
+ let mode=imp?1:data[i][8]
+ openPanel(imp?'选择阅读模式':'切换阅读模式',`<p class="sub">${imp?'雾港来客.txt　·　71,135 字　·　预计 7 批':data[i][0]+'　·　保留已完成的分析、图片和阅读进度'}</p>
+ <div class="choices" role="radiogroup" aria-label="阅读模式"><div class="ring"></div>${names.map((n,j)=>`<label><span class="row">${n}<input type="radio" name="mode" ${mode===j?'checked':''}></span><span class="sub">${['先准备开头，随阅读进度分析后文并作画。','确认开头后持续分析全文，按阅读进度作画。','分批分析全文，审核数量后批量生成画面。'][j]}</span><em>${['适合试读','长篇推荐','适合整书制作'][j]}</em></label>`).join('')}</div>
+ <div id="extra"></div><div class="footnote" role="status"></div><div class="row dialogfoot">${imp?'<button onclick="note(\'已选择仅导入原文 · 演示\')">仅导入原文</button>':''}<span class="grow"></span><button onclick="panel.close()">取消</button><button class="main" id="confirm">确认选择</button></div>`)
+ function info(){
+  ring();$('#extra').innerHTML=mode===2?'<label class="auto"><input type="checkbox" id="auto"> 本次分析完成后直接批量生图，跳过数量审核</label>':'<span class="sub">确认开头的阅读计划后，才会开始自动作画。</span>'
+  const warn=()=>$('.footnote').textContent=$('#auto')?.checked?'正式版会自动调用图片服务，数量未定，可能产生较高费用。':'正式版会调用文本模型，可能产生费用。样稿不会发送请求。'
+  warn();if($('#auto'))$('#auto').onchange=warn
+ }
+ document.querySelectorAll('.choices input').forEach((el,j)=>el.onchange=()=>{mode=j;info()})
+ $('#confirm').onclick=()=>{if(!imp)data[i][8]=mode;note('已选择'+names[mode]+' · 演示')}
+ info()
+}
+window.onresize=ring
+document.addEventListener('keydown',e=>{if(!panel.open&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();searchBooks()}})
+panel.addEventListener('click',e=>{if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}})
+render()
+</script></html>

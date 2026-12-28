@@ -1,0 +1,101 @@
+import React, { useRef, useState } from 'react';
+import type { Project } from '@shared/schema';
+import type { Result } from '@shared/bridge';
+import type { SlotChoice } from '@shared/live-reader-api';
+import { storyAt, storyConflict, storyVersion } from '@shared/story-entry';
+import { ArtDialog } from '../components/ArtCard';
+import { StoryMenu, type StoryAction } from '../components/StoryMenu';
+import { chooseRecoveryCandidate, liveReaderBridge, hasLiveReaderRecovery } from '../live-reader';
+
+type Choice = 'local' | 'saved' | 'cancel';
+type Selection = { saved: Project; resolve(choice: Choice): void };
+type OpenResult = { project: Project; filePath: string; recovered: boolean; selected: boolean; load?: SlotChoice };
+
+export function useProjectOpen(paused: boolean) {
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [entry, setEntry] = useState<{ book: Project; pinKey: string; finish(action: StoryAction | null): void } | null>(null);
+  const [unsaved, setUnsaved] = useState<{ title: string; finish(leave: boolean): void } | null>(null);
+  function confirmSwitch(leave: boolean) {
+    unsaved?.finish(leave);
+    setUnsaved(null);
+  }
+  const preferProject = useRef(false);
+  const [chapters, setChapters] = useState<{ book: Project; finish: (index: number | null) => void } | null>(null);
+  function pickChapter(book: Project) {
+    return new Promise<number | null>(finish => setChapters({ book, finish }));
+  }
+  function jump(index: number | null) {
+    chapters?.finish(index);
+    setChapters(null);
+  }
+  function pickStory(book: Project, pinKey: string) {
+    return new Promise<StoryAction | null>(finish => setEntry({ book, pinKey, finish }));
+  }
+  const dismissStory = () => setEntry(null);
+  const choose = (choice: Choice) => {
+    selection?.resolve(choice);
+    setSelection(null);
+  };
+
+  async function open(recentId: string | undefined, unsavedTitle: () => Promise<string | null>,
+      destination?: 'start' | 'chapters', menuKey?: string): Promise<Result<OpenResult | null>> {
+    const result = await window.inkscene.stageOpen(recentId);
+    if (!result.ok) return result;
+    if (!result.data) return { ok: true, data: null };
+    const { project: saved, filePath, token } = result.data;
+    let accepted = false;
+    try {
+      const api = liveReaderBridge();
+      const recovery = hasLiveReaderRecovery(api) ? await api.liveReaderRecovery(saved).catch(() => null) : null;
+      const latest = recovery?.ok ? chooseRecoveryCandidate(saved, recovery.data, true) : null;
+      const choice = latest && storyConflict(saved, latest)
+        ? await new Promise<Choice>(resolve => setSelection({ saved, resolve })) : 'local';
+      if (choice === 'cancel') return { ok: true, data: null };
+      let project = storyVersion(saved, latest, choice === 'saved');
+      const action = menuKey ? await pickStory(project, menuKey) : undefined;
+      if (action === null) return { ok: true, data: null };
+      if (action?.kind === 'start' || destination === 'start') project = storyAt(project, 0, true);
+      if (destination === 'chapters') {
+        const index = await pickChapter(project);
+        if (index === null) return { ok: true, data: null };
+        project = storyAt(project, index);
+      }
+      const title = await unsavedTitle();
+      if (title && !await new Promise<boolean>(finish => setUnsaved({ title, finish }))) return { ok: true, data: null };
+      const confirmed = await window.inkscene.resolveOpen(token, true);
+      if (!confirmed.ok) return confirmed;
+      accepted = true;
+      return { ok: true, data: { project, filePath, recovered: project !== saved, selected: !!destination || !!latest || !!action,
+        load: action?.kind === 'load' ? action.choice : undefined } };
+    } finally {
+      if (!accepted) {
+        dismissStory();
+        await window.inkscene.resolveOpen(token, false).catch(() => {});
+      }
+    }
+  }
+
+  const storyDialog = entry && <StoryMenu book={entry.book} pinKey={entry.pinKey} paused={paused} finish={entry.finish}/>;
+  const recoveryDialog = unsaved ? <ArtDialog title="切换作品" close={() => confirmSwitch(false)}>
+    <div className="recovery-options">
+      <p>《{unsaved.title}》还有未保存的更改。切换作品会丢弃这些更改。</p>
+      <button onClick={() => confirmSwitch(false)}>留在当前作品</button>
+      <button onClick={() => confirmSwitch(true)}>放弃更改并切换</button>
+    </div>
+  </ArtDialog> : selection && <ArtDialog title="选择要保留的素材" close={() => choose('cancel')}>
+    <div className="recovery-options">
+      <p>《{selection.saved.novel.title || selection.saved.name}》有两份不同的手动编辑记录。两种选择都保留最近的阅读进度，项目文件不会自动改写。</p>
+      <button onClick={() => choose('local')}>使用本机最近编辑的素材</button>
+      <button onClick={() => choose('saved')}>使用项目文件中的素材</button>
+    </div>
+  </ArtDialog>;
+  const chapterDialog = chapters && <ArtDialog title="章节目录" close={() => jump(null)}>
+    <div className="recovery-options">
+      <p>{chapters.book.novel.title || chapters.book.name}</p>
+      {chapters.book.novel.chapters.map(chapter =>
+        <button key={chapter.id} onClick={() => jump(chapter.paragraphStartIdx)}>{chapter.title || '正文'}</button>)}
+      {!chapters.book.novel.chapters.length && <button onClick={() => jump(0)}>正文</button>}
+    </div>
+  </ArtDialog>;
+  return { open, preferProject, recoveryDialog, pickChapter, chapterDialog, pickStory, storyDialog, dismissStory };
+}

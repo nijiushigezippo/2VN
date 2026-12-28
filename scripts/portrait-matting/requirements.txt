@@ -1,0 +1,2 @@
+# Pinned CPU-only local portrait matting runtime (installed into project .runtime only).
+rembg[cpu]==2.0.87

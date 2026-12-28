@@ -1,0 +1,151 @@
+{
+  "name": "2vn",
+  "productName": "2VN",
+  "version": "0.35.0",
+  "description": "2VN · To Visual Novel",
+  "main": "dist-electron/main.js",
+  "author": "2VN",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench:storage": "node scripts/benchmark-storage.cjs",
+    "dev": "vite",
+    "start": "electron .",
+    "build:renderer": "vite build",
+    "build": "vite build",
+    "build:icon": "electron scripts/build-icon.cjs",
+    "package": "electron-builder --win --dir",
+    "package:portable": "npm run build && node scripts/package-portable.cjs",
+    "test:cast": "node scripts/test-cast-release.cjs",
+    "test:portable": "node scripts/test-portable.cjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.electron.json",
+    "test": "vitest run",
+    "test:quality": "node scripts/evaluate-quality.cjs",
+    "test:quality:desktop": "node scripts/test-quality-workspace.cjs",
+    "test:worldbible": "node scripts/benchmark-worldbible.cjs",
+    "test:worldbible:desktop": "node scripts/test-worldbible-workspace.cjs",
+    "test:watch": "vitest",
+    "test:story": "node scripts/test-story-menu.cjs",
+    "test:spoilers": "node scripts/test-spoilers.cjs",
+    "test:widescreen": "node scripts/test-widescreen.cjs",
+    "test:reader-turns": "node scripts/test-widescreen.cjs --turns",
+    "test:ui": "node scripts/test-ui-refresh.cjs",
+    "test:shelf": "node scripts/test-dynamic-shelf.cjs",
+    "test:series": "node scripts/test-series-shelf.cjs",
+    "test:shelf-delete": "node scripts/test-shelf-delete.cjs",
+    "test:glass": "node scripts/test-glass-workspace.cjs",
+    "test:desktop": "node scripts/smoke.cjs",
+    "test:navigation": "node scripts/test-renpy-navigation.cjs",
+    "test:progressive": "node scripts/test-progressive.cjs",
+    "test:packaged": "node scripts/smoke.cjs \"release/win-unpacked/2VN.exe\""
+  },
+  "dependencies": {
+    "lucide-react": "0.468.0",
+    "motion": "12.23.24",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "yauzl": "2.10.0",
+    "zod": "^3.24.1",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@mediapipe/selfie_segmentation": "0.1.1675465747",
+    "@playwright/test": "1.65.0",
+    "@types/node": "^22.10.5",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/yauzl": "2.10.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "archiver": "5.3.2",
+    "electron": "42.0.1",
+    "electron-builder": "^25.1.8",
+    "extract-zip": "2.0.1",
+    "resedit": "1.7.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vite-plugin-electron": "^0.29.0",
+    "vite-plugin-electron-renderer": "^0.14.6",
+    "vitest": "^3.0.4"
+  },
+  "build": {
+    "appId": "com.inkscene.app",
+    "productName": "2VN",
+    "afterPack": "scripts/windows-brand.cjs",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "node_modules/@mediapipe/selfie_segmentation", "to": "selfie", "filter": ["selfie_segmentation*","package.json"] },
+      { "from": "node_modules/typescript/LICENSE.txt", "to": "licenses/mediapipe-apache-2.0.txt" },
+      {
+        "from": "node_modules/motion/LICENSE.md",
+        "to": "licenses/motion.txt"
+      },
+      {
+        "from": "node_modules/motion-dom/LICENSE.md",
+        "to": "licenses/motion-dom.txt"
+      },
+      {
+        "from": "node_modules/motion-utils/LICENSE.md",
+        "to": "licenses/motion-utils.txt"
+      },
+      {
+        "from": "node_modules/framer-motion/LICENSE.md",
+        "to": "licenses/framer-motion.txt"
+      },
+      {
+        "from": "node_modules/lucide-react/LICENSE",
+        "to": "licenses/lucide-react.txt"
+      },
+      {
+        "from": "resources/UIArc-LICENSE.txt",
+        "to": "UIArc-LICENSE.txt"
+      },
+      {
+        "from": "resources/renpy-fonts",
+        "to": "renpy-fonts",
+        "filter": [
+          "NotoSansCJKsc-Regular.otf",
+          "NotoSansCJK-OFL.txt",
+          "NotoSerifSC-VF.ttf",
+          "NotoSerifSC-OFL.txt"
+        ]
+      },
+      {
+        "from": "scripts/portrait-matting/worker.py",
+        "to": "portrait-matting/worker.py"
+      },
+      {
+        "from": ".runtime/renpy-sdk",
+        "to": "renpy-sdk",
+        "filter": [
+          "**/*",
+          "!log.txt",
+          "!**/traceback.txt",
+          "!**/errors.txt",
+          "!**/saves/**",
+          "!launcher/log.txt",
+          "!launcher/game/saves/**",
+          "!tmp/**"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "resources/brand/2vn.ico",
+      "target": "dir",
+      "signAndEditExecutable": false
+    },
+    "asar": true,
+    "asarUnpack": [
+      "dist-electron/storage-worker.cjs"
+    ],
+    "electronDist": "node_modules/electron/dist"
+  }
+}

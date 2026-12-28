@@ -1,0 +1,41 @@
+node_modules
+dist
+dist-electron
+release
+.vite
+.DS_Store
+*.log
+.env
+.env.local
+.idea
+.vscode
+*.swp
+*.swo
+.task/
+logs/
+.runtime/
+__pycache__/
+*.py[cod]
+coverage/
+*.tsbuildinfo
+
+# Local projects, reader state and credentials
+/Data/
+*.inkscene
+*.inkscene.json
+*.2[Vv][Nn]
+*.save
+recent-projects.json
+credentials.json
+*.pem
+*.key
+*.pfx
+.npmrc
+.env.*
+!.env.example
+
+# Machine-specific diagnostics and generated design previews
+/tests/tmp-*.test.ts
+/docs/library-0281/delete-confirm.jpg
+/墨境·* Demo.html
+/docs/ui-concepts/index.html

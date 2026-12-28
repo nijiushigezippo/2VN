@@ -1,0 +1,18 @@
+.series-shelf {margin:22px 0; padding:14px 18px; border:1px solid #91bdaa35; border-radius:14px; background:#93c7af08;}
+.series-header,.series-line {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.series-header {justify-content:space-between}
+.series-shelf summary {cursor:pointer;color:#afd5c4;font-size:14px;padding:6px 0}
+.series-line {padding:8px 0; font-size:14px}
+.series-line input,.series-line select,.reading-edit-details select {background:#131b1b;color:#dfece6;border:1px solid #96bdac45;padding:7px;border-radius:7px;max-width:100%}
+.series-line input[type=number] {width:76px}
+.series-line p {flex:1;min-width:160px;white-space:pre-wrap;overflow-wrap:anywhere}
+.series-line img {max-height:125px;object-fit:contain}
+.series-manage p {font-size:13px;color:#acc1b9}
+
+.role-edit fieldset {min-width:0;padding:0;border:none;margin:6px 0}
+.role-edit label {display:flex;align-items:center;gap:6px;font-size:13px;margin-top:5px}
+.role-edit input:not([type=checkbox]) {flex:1;min-width:0}
+.role-edit input:not([type=checkbox],[type=range]) {background:#111819;border:1px solid #416058;border-radius:6px;color:inherit;padding:7px}
+.role-edit input[type=checkbox] {width:auto;margin:0}
+.role-edit img {width:108px;max-height:144px;object-fit:contain;border-radius:8px;background:linear-gradient(#4e6462,#1b282c)}
+.role-edit p,.role-edit small {color:#adc4bd;font-size:13px;line-height:1.6}

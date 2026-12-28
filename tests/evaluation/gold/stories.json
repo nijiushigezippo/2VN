@@ -1,0 +1,440 @@
+[
+  {
+    "id": "night-shift",
+    "identities": [
+      {
+        "id": "gu",
+        "name": "顾苓",
+        "aliases": [
+          "小顾"
+        ],
+        "mentions": [
+          {
+            "paragraphId": "p-0",
+            "quote": "顾苓走进渡口值班房"
+          }
+        ]
+      },
+      {
+        "id": "lin",
+        "name": "林策",
+        "mentions": [
+          {
+            "paragraphId": "p-1",
+            "quote": "林策答道"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "paragraphId": "p-1",
+        "quote": "“把灯点亮。”",
+        "kind": "dialogue",
+        "speakers": [
+          "gu"
+        ],
+        "emotions": [
+          "neutral",
+          null
+        ]
+      },
+      {
+        "paragraphId": "p-1",
+        "quote": "“稍等。”",
+        "kind": "dialogue",
+        "speakers": [
+          "lin"
+        ]
+      },
+      {
+        "paragraphId": "p-2",
+        "quote": "“油不多了。”",
+        "kind": "dialogue",
+        "speakers": [
+          "lin"
+        ]
+      },
+      {
+        "paragraphId": "p-3",
+        "quote": "先关门吧。",
+        "kind": "dialogue",
+        "speakers": [
+          "gu"
+        ]
+      },
+      {
+        "paragraphId": "p-4",
+        "quote": "还要再等多久？",
+        "kind": "inner_monologue"
+      },
+      {
+        "paragraphId": "p-5",
+        "quote": "“听见了吗？”",
+        "kind": "dialogue",
+        "speakers": [
+          null,
+          "gu",
+          "lin"
+        ]
+      },
+      {
+        "paragraphId": "p-7",
+        "quote": "钟停了。",
+        "kind": "narration"
+      }
+    ],
+    "scenes": [
+      {
+        "paragraphId": "p-0",
+        "after": "顾苓走进渡口值班房。",
+        "physical": "渡口值班房",
+        "visual": [
+          "渡口值班房"
+        ],
+        "frame": "current"
+      },
+      {
+        "paragraphId": "p-2",
+        "physical": "渡口值班房",
+        "visual": [
+          "渡口值班房"
+        ],
+        "frame": "current",
+        "cut": false
+      },
+      {
+        "paragraphId": "p-7",
+        "physical": "渡口值班房",
+        "visual": [
+          "渡口值班房"
+        ],
+        "frame": "current",
+        "cut": false
+      }
+    ]
+  },
+  {
+    "id": "station-weather",
+    "identities": [
+      {
+        "id": "ji",
+        "name": "纪闻",
+        "aliases": [
+          "老纪"
+        ],
+        "mentions": [
+          {
+            "paragraphId": "p-1",
+            "quote": "纪闻走进河站"
+          },
+          {
+            "paragraphId": "p-4",
+            "quote": "纪闻回到河站"
+          }
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "paragraphId": "p-1",
+        "after": "纪闻走进河站。",
+        "physical": "河站",
+        "visual": [
+          "河站"
+        ],
+        "frame": "current",
+        "times": [
+          "正午"
+        ],
+        "weather": [
+          "晴朗"
+        ]
+      },
+      {
+        "paragraphId": "p-2",
+        "physical": "河站",
+        "visual": [
+          "河站"
+        ],
+        "frame": "current",
+        "cut": false
+      },
+      {
+        "paragraphId": "p-4",
+        "after": "纪闻回到河站。",
+        "physical": "河站",
+        "visual": [
+          "河站"
+        ],
+        "frame": "current",
+        "cut": false,
+        "times": [
+          "夜间"
+        ],
+        "weather": [
+          "雨"
+        ]
+      },
+      {
+        "paragraphId": "p-5",
+        "after": "进了砖仓。",
+        "physical": "砖仓",
+        "visual": [
+          "砖仓"
+        ],
+        "frame": "current",
+        "cut": true
+      },
+      {
+        "paragraphId": "p-6",
+        "physical": "砖仓",
+        "visual": [
+          "砖仓"
+        ],
+        "frame": "current",
+        "cut": false
+      }
+    ]
+  },
+  {
+    "id": "nested-testimony",
+    "identities": [
+      {
+        "id": "shen",
+        "name": "沈葵",
+        "mentions": [
+          {
+            "paragraphId": "p-0",
+            "quote": "沈葵来到讯问室"
+          }
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "paragraphId": "p-0",
+        "after": "沈葵来到讯问室。",
+        "physical": "讯问室",
+        "visual": [
+          "讯问室"
+        ],
+        "frame": "current"
+      },
+      {
+        "paragraphId": "p-2",
+        "frame": "dream",
+        "visual": [
+          "银廊"
+        ],
+        "cut": false
+      },
+      {
+        "paragraphId": "p-3",
+        "after": "她醒了，仍在旧影院。",
+        "frame": "reported",
+        "visual": [
+          "旧影院"
+        ],
+        "cut": false
+      },
+      {
+        "paragraphId": "p-4",
+        "after": "此刻，她依然坐在讯问室。",
+        "frame": "current",
+        "physical": "讯问室",
+        "visual": [
+          "讯问室"
+        ],
+        "cut": false
+      },
+      {
+        "paragraphId": "p-5",
+        "after": "露出一枚黄铜钥匙。",
+        "focus": [
+          "黄铜钥匙",
+          null
+        ],
+        "visual": [
+          "讯问室"
+        ],
+        "frame": "current"
+      },
+      {
+        "paragraphId": "p-6",
+        "after": "她把钥匙收进纸袋。",
+        "focus": [
+          null
+        ],
+        "physical": "讯问室",
+        "visual": [
+          "讯问室"
+        ],
+        "frame": "current",
+        "cut": false
+      },
+      {
+        "paragraphId": "p-8",
+        "frame": "flashback",
+        "visual": [
+          "塔桥"
+        ],
+        "cut": false
+      },
+      {
+        "paragraphId": "p-9",
+        "frame": "current",
+        "physical": "讯问室",
+        "visual": [
+          "讯问室"
+        ],
+        "cut": false
+      }
+    ],
+    "shots": [
+      {
+        "focus": [
+          "黄铜钥匙",
+          "钥匙"
+        ],
+        "earliest": {
+          "paragraphId": "p-5",
+          "quote": "露出一枚黄铜钥匙。"
+        },
+        "latestStart": {
+          "paragraphId": "p-5",
+          "quote": "钥匙片上没有字。"
+        },
+        "earliestEnd": {
+          "paragraphId": "p-5",
+          "quote": "钥匙片上没有字。"
+        },
+        "latestEnd": {
+          "paragraphId": "p-6",
+          "quote": "她把钥匙收进纸袋。"
+        }
+      }
+    ],
+    "reveals": [
+      {
+        "assetId": "fixture-key",
+        "after": {
+          "paragraphId": "p-5",
+          "quote": "露出一枚黄铜钥匙。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ambiguous-title",
+    "identities": [
+      {
+        "id": "yuan",
+        "name": "梁书原",
+        "aliases": [
+          "梁教授"
+        ],
+        "mentions": [
+          {
+            "paragraphId": "p-0",
+            "quote": "梁书原把册子合上"
+          }
+        ]
+      },
+      {
+        "id": "jing",
+        "name": "梁静仪",
+        "aliases": [
+          "梁教授"
+        ],
+        "mentions": [
+          {
+            "paragraphId": "p-1",
+            "quote": "梁静仪走得很快"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "paragraphId": "p-2",
+        "quote": "先等等。",
+        "kind": "dialogue",
+        "speakers": [
+          null
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "paragraphId": "p-3",
+        "physical": null,
+        "frame": "current",
+        "visual": []
+      }
+    ]
+  },
+  {
+    "id": "continuity-gap",
+    "identities": [
+      {
+        "id": "xu",
+        "name": "许岑",
+        "mentions": [
+          {
+            "paragraphId": "p-0",
+            "quote": "许岑走进木库房"
+          }
+        ]
+      }
+    ],
+    "scenes": [
+      {
+        "paragraphId": "p-0",
+        "after": "许岑走进木库房。",
+        "physical": "木库房",
+        "visual": [
+          "木库房"
+        ],
+        "frame": "current"
+      },
+      {
+        "paragraphId": "p-2",
+        "physical": "木库房",
+        "visual": [
+          "木库房"
+        ],
+        "frame": "current",
+        "cut": false
+      },
+      {
+        "paragraphId": "p-3",
+        "physical": "木库房",
+        "visual": [
+          "木库房"
+        ],
+        "frame": "current",
+        "cut": false
+      },
+      {
+        "paragraphId": "p-4",
+        "after": "来到石门厅。",
+        "physical": "石门厅",
+        "visual": [
+          "石门厅"
+        ],
+        "frame": "current",
+        "cut": true
+      },
+      {
+        "paragraphId": "p-6",
+        "physical": "石门厅",
+        "visual": [
+          "石门厅"
+        ],
+        "frame": "current",
+        "cut": false
+      }
+    ]
+  }
+]

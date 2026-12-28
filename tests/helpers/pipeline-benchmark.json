@@ -1,0 +1,59 @@
+[
+  {
+    "id": "witness",
+    "source": "小岑走进青石值班室。\n\n值班员小岑说：“我刚才看见灯亮了。”\n\n小岑回忆起她梦见银色走廊，醒来时还在值班室。\n\n她把钥匙放在桌上。",
+    "characters": ["小岑"],
+    "speakers": {"p-1": "小岑"},
+    "frames": {"p-2": ["flashback", "dream"]},
+    "currentLocation": "青石值班室",
+    "nonPhysical": ["银色走廊"]
+  },
+  {
+    "id": "handoff",
+    "source": "苏禾站在南窗书房。\n\n“信在这里。”苏禾说道。\n\n祁南答道：“她说过北楼，今天却没有去。”\n\n祁南随后走进西门档案室。\n\n桌上放着一封封好的信。",
+    "characters": ["苏禾", "祁南"],
+    "speakers": {"p-1": "苏禾", "p-2": "祁南"},
+    "frames": {"p-2": ["mentioned"]},
+    "currentLocation": "西门档案室",
+    "nonPhysical": ["北楼"]
+  },
+  {
+    "id": "extended-flashback",
+    "source": "周芸坐在老宅的书房。这座楼是50年前建的。\n50年前，河堤下有一座旧渡口。\n旧渡口的木桩有三根，岸上堆着麻绳。\n旧渡口的石阶一直延伸到水里。\n回到现在。周芸依旧坐在老宅的书房。",
+    "characters": ["周芸"],
+    "speakers": {},
+    "frames": {"p-1": ["flashback"]},
+    "currentLocation": "老宅的书房",
+    "nonPhysical": ["旧渡口"],
+    "expectedRegion": {"frame": "flashback", "location": "旧渡口", "start": 1, "end": 4},
+    "presentParagraphs": [0, 4]
+  },
+  {
+    "id": "dialogue-only",
+    "source": "顾川说：“信留着。”\n沈琳说：“你上次也这么说。”\n顾川说：“那就再等一天。”",
+    "characters": ["顾川", "沈琳"],
+    "speakers": {"p-0": "顾川", "p-1": "沈琳", "p-2": "顾川"},
+    "frames": {},
+    "currentLocation": null,
+    "nonPhysical": []
+  },
+  {
+    "id": "unknown-location",
+    "source": "风停了，又响了一下。\n没有人作声。\n过了一会儿，雨点落了下来。",
+    "characters": [],
+    "speakers": {},
+    "frames": {},
+    "currentLocation": null,
+    "nonPhysical": []
+  },
+  {
+    "id": "whitespace-heavy",
+    "source": "顾川站在旧仓库的木门前。\n　 \n \n顾川说：门开了。\n \t \n顾川走进旧仓库。\n　",
+    "characters": ["顾川"],
+    "speakers": {"p-3": "顾川"},
+    "frames": {},
+    "currentLocation": "旧仓库",
+    "nonPhysical": [],
+    "expectedBlankParagraphs": 4
+  }
+]

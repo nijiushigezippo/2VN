@@ -1,0 +1,77 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {_electron,expect}=require('@playwright/test');
+const root=path.resolve(__dirname,'..'),pkg=require('../package.json');
+const base=path.join(root,'.task');
+const tmp=fs.mkdtempSync(path.join(base,'cast-test-'));
+async function test(){
+  const fixture=path.join(tmp,'book.cjs');
+  require('esbuild').buildSync({entryPoints:['tests/helpers/visual-fixture.ts'],outfile:fixture,platform:'node',bundle:true});
+  const f=require(fixture);
+  const book=f.approvedScene(f.approvedBaseProject('林溪推门。\n林溪说：“我回来了。”\n她停下脚步。'));
+  book.readingMode='production';
+  const file=path.join(tmp,'sample.json');
+  fs.writeFileSync(file,JSON.stringify(book));
+  const dev=process.argv.includes('--dev');
+  const zip=path.join(root,'release','2VN-Portable-'+pkg.version+'-win-x64.zip');
+  console.log(tmp);
+  if(!dev) await require('extract-zip')(zip,{dir:tmp});
+  const exe=dev?require('electron'):path.join(tmp,'2VN',pkg.build.productName+'.exe');
+  const env={...process.env,APPDATA:tmp,LOCALAPPDATA:tmp};
+  delete env.ELECTRON_RUN_AS_NODE;
+  delete env.INKSCENE_TEST_USER_DATA;
+  if(dev)env.INKSCENE_TEST_USER_DATA=tmp;
+  const app=await _electron.launch({executablePath:exe,args:dev?[root]:[],env,cwd:tmp});
+  const page=await app.firstWindow();
+  page.setDefaultTimeout(7000);
+  page.on('dialog',d=>d.accept().catch(()=>{}));
+  page.on('pageerror',e=>console.error(e.message));
+  page.on('console',m=>{if(['warning','error'].includes(m.type())) console.log(m.text().slice(0,330));});
+  const click=(name,scope=page)=>scope.getByRole('button',{name,exact:true}).click();
+  try {
+    await app.evaluate(({dialog},paths)=>{
+      dialog.showOpenDialog=async opts=>({canceled:false,filePaths:[paths[opts.title==='选择图片'?1:0]]});
+      dialog.showSaveDialog=async()=>({canceled:false,filePath:paths[2]});
+      globalThis.fetch=async()=>{throw Error('offline')};
+    },[file,path.join(root,'.runtime/renpy-sdk/tutorial/game/images/lucy happy.png'),path.join(tmp,'next.inkscene')]);
+    await click('打开项目');
+    await click('编辑林溪');
+    const role=page.locator('.role-edit').first();
+    await role.locator('summary').click();
+    await role.getByPlaceholder('林溪').fill('小雨');
+    await click('上传个人照片',role);
+    await expect(role.getByRole('status')).toBeVisible({timeout:30000});
+    console.log('matting:',await role.getByRole('status').textContent());
+    await expect(role.getByRole('status')).toContainText('已在本机');
+    await click('应用到阅读',role);
+    await expect(role.locator('summary')).toContainText('小雨');
+    await click('关闭',page.locator('dialog[open]').first());
+    await click('我的书架');
+    await page.locator('.series-manage summary').click();
+    await page.getByLabel('系列名称').fill('山间');
+    await click('应用',page.locator('.series-manage'));
+    await click('保存');
+    await expect.poll(()=>JSON.parse(fs.readFileSync(file,'utf8')).series?.title).toBe('山间');
+    const first=JSON.parse(fs.readFileSync(file,'utf8'));
+    assert.equal(first.characters[0].readingRole.name,'小雨');
+    assert(first.characters[0].readingRole.photo.dataUrl.startsWith('data:image/png;'));
+    assert.equal(first.novel.fullText,book.novel.fullText);
+    await page.locator('.series-shelf details:not(.series-manage) summary').first().click();
+    await click('＋ 添加续集');
+    await page.locator('.paste-area').fill('林溪回到家里。');
+    await click('下一步 · 选择模式');
+    const dialog=page.getByRole('dialog',{name:'选择阅读模式'});
+    assert(await dialog.locator('select').inputValue());
+    await click('仅导入原文，不启用 AI',dialog);
+    await expect(dialog).toHaveCount(0);
+    await click('保存');
+    await expect.poll(async()=> (await page.evaluate(()=>window.inkscene.listRecentProjects())).data.length).toBe(2);
+    const volumes=await page.evaluate(async()=>{const list=(await window.inkscene.listRecentProjects()).data;
+      return (await window.inkscene.openRecentProject(list[0].id)).data.project.series;});
+    assert.equal(volumes.volume,2);
+    assert.equal(volumes.cast.length,1);
+    assert(!volumes.cast[0].role);
+    console.log('PASS role, private photo, source preservation, series creation, sequel import and independent save');
+  }catch(e){ console.error((await page.locator('body').innerText()).slice(-500));throw e; }
+  finally {await app.close();}
+}
+test().then(()=>{if(path.dirname(tmp)===base&&!fs.lstatSync(tmp).isSymbolicLink())fs.rmSync(tmp,{recursive:true,force:true,maxRetries:5});}).catch(e=>{console.error(e);process.exitCode=1});

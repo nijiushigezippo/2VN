@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "packaged": true,
+  "checks": [
+    "openai-chat IPC connection test passed",
+    "anthropic-messages IPC connection test passed",
+    "real IPC analysis accepted model JSON without application-owned range fields",
+    "unapproved image request blocked before HTTP; approved image request completed",
+    "native image import and project round-trip preserved source, images and progress without secrets",
+    "demo button opened",
+    "new project save did not overwrite an older open project",
+    "characters page opened",
+    "scenes page opened",
+    "reader page opened",
+    "settings page opened",
+    "reader progress restored after UI save and UI reopen",
+    "settings connection button tested the current edited form and new key",
+    "Windows safeStorage persisted only encrypted credential data"
+  ],
+  "rendererErrors": [],
+  "requestCount": 5
+}

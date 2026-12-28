@@ -1,0 +1,132 @@
+/* Window chrome and the wide-format story surfaces. */
+.workbench-shell :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Electron combines drag regions across layers, including the inert workspace.
+   Only the visible title bar may contribute regions to the native hit test. */
+.workbench-shell:not(:has(> .story-stage, .story-detail[open])) :is(.workspace-topbar,.workspace-brand),
+.story-stage header > span{app-region:drag;user-select:none}
+.workbench-shell:not(:has(> .story-stage)) :is(button,input,textarea,select,a,summary,[role=button]),
+.story-stage header button{app-region:no-drag}
+.workbench-shell .workspace-topbar{min-height:56px;padding:7px calc(14px + 100vw - env(titlebar-area-width,calc(100vw - 144px))) 7px 26px;gap:4px}
+.workbench-shell.in-library .workspace-topbar{padding-left:4%;min-height:58px}
+.workbench-shell .workspace-topbar .shelf-mark{font-size:21px;letter-spacing:.11em}
+.workbench-shell .shelf-mark small{font-size:10px;color:#547466}
+.workspace-toolbar .workspace-project{max-width:13vw}
+.workspace-toolbar .workspace-services button,.workbench-sidebar .nav-item,.workspace-sidebar-foot,.workbench-sidebar .nav-label,.workspace-brand .brand-sub,.workspace-sidebar-foot .version{color:var(--text-muted)}
+.workbench-shell .workbench-sidebar .nav-item.active{color:var(--accent);font-weight:600}
+.workbench-shell .workbench-sidebar{width:174px}
+.workbench-shell .workspace-brand{min-height:70px}
+.workbench-shell .nav-divider{border-color:var(--border)}
+.workbench-shell button:not(:disabled):active{scale:.977}
+.workbench-shell :is(.btn,.shelf-button,.shelf-link,.top-icon){border-radius:13px}
+.workbench-shell :is(.form-item input,.form-item textarea,select,.paste-area,.title-input,.editor-controls input,.series-line input,.reading-edit-details select,.art-dialog textarea){color:var(--foreground);background:var(--surface);border-color:var(--border-strong)}
+.workbench-shell :is(.series-shelf summary,.series-line,.mode-picker p.reading-notice,.form-hint,.reading-notice,.mode-line,.settings-section h3,.art-actions,.art-actions small,.task-line,.task-line strong){color:var(--text-secondary)}
+.workbench-shell .editor-tabs button{color:var(--text-muted)}
+.workbench-shell .art-dialog{max-height:calc(100vh - 98px)}
+.workbench-shell .split-switch{background:#1c42320d;padding:4px;border:0;border-radius:22px}
+.workbench-shell .split-switch button{min-width:64px;font-size:13px;padding:7px 13px}
+.workbench-shell .split-switch button[aria-pressed=true]{color:var(--foreground)}
+.workbench-shell progress::-webkit-progress-bar{background:#29443219}
+.workbench-shell .bookshelf-page,.workbench-shell .work-resume{width:min(92%,1740px)}
+.bookshelf-page{isolation:isolate;padding-top:34px;--wash:transparent}
+.bookshelf-page:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:var(--wash);opacity:.21;mask-image:radial-gradient(ellipse 80% 70% at 89% 0%,black,transparent);transition:background-color .8s}
+.bookshelf-section-head{justify-content:start;gap:26px;flex-wrap:wrap;margin-bottom:24px}
+.bookshelf-section-head h1{font-size:27px;letter-spacing:.02em;font-weight:650}
+.bookshelf-section-head h1 small{font:400 13px var(--font-body);margin-left:8px;color:var(--text-muted)}
+.bookshelf-section-head .bookshelf-actions{margin:0 0 0 auto;gap:10px}
+.bookshelf-section-head .shelf-button{border-radius:26px;padding:9px 18px;min-height:39px}
+.bookshelf-page .volumes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 2vw}
+.shelf-entry{position:relative;min-width:0}
+.wide-card{position:relative;isolation:isolate;overflow:hidden;border:0;width:100%;aspect-ratio:1.8;display:grid;place-items:center;border-radius:20px;cursor:pointer;background:#364946;color:#fff9e9;box-shadow:0 14px 26px -16px #192c2870,0 2px 4px #21312712;container-type:inline-size}
+.wide-art,.wide-card:after,.story-detail:after,.stage-art:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.wide-card .wide-art{transition:transform 1.9s cubic-bezier(.2,.72,.28,1)}
+.wide-card:after{content:'';background:linear-gradient(90deg,#10161650,#10161616),linear-gradient(transparent 60%,#14151033)}
+.wide-card:is(:hover,:focus-visible) .wide-art{transform:scale(1.055)}
+.wide-name{font:700 9.5cqw/1.35 var(--font-serif);letter-spacing:.11em;text-shadow:0 2px 14px #141818ad;max-width:84%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;position:relative;z-index:1;text-align:center}
+.wide-name small{display:block;font-size:45%;letter-spacing:.45em;margin-top:.75em}
+.poster-fav{position:absolute;top:14px;right:14px;background:#151e1c53;color:white;border:0;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;cursor:pointer;opacity:0;backdrop-filter:blur(14px)}
+.poster-fav:is([aria-pressed=true],:focus-visible),.shelf-entry:hover .poster-fav{opacity:1}
+.shelf-title{gap:6px;padding:0 3px}
+.shelf-title strong{margin-right:auto;font-weight:600}
+.shelf-title .edit-book:hover{color:var(--accent)}
+.shelf-entry .shelf-meta{display:flex;align-items:center;gap:10px;padding:0 3px;color:var(--text-muted);font-size:12px}
+.shelf-meta span:first-child{margin-right:auto}
+.shelf-meta span:not(:first-child){white-space:nowrap}
+.shelf-meta progress{width:46px;height:4px;margin-right:8px;vertical-align:middle}
+.wide-play{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:13px;color:var(--accent);background:none;border:none;cursor:pointer}
+.wide-play:hover{text-decoration:underline}
+.bookshelf-page .shelf-add{height:auto;aspect-ratio:1.8;border-radius:20px;background:#ffffff54}
+
+.story-stage,.story-detail{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;border:0;margin:0;overflow:hidden;isolation:isolate;z-index:2000;color:#fffaf0;background:#111b19}
+.story-detail::backdrop{background:transparent}
+.story-detail:after,.stage-art:after{content:'';background:linear-gradient(#fcf8ee96,transparent 14%,#10211f14 40%,#071310db 98%),linear-gradient(90deg,#15232073,transparent);z-index:-1}
+.story-detail .wide-art,.stage-art{z-index:-2}
+.story-detail section{position:absolute;left:7%;bottom:12%;max-width:86%;animation:wide-up .55s .16s both}
+.story-detail h2{font:700 clamp(36px,5vw,90px)/1.4 var(--font-serif);letter-spacing:.06em;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:#fffaf0}
+.story-detail p{margin:18px 0 36px;font-size:16px;color:#fff8eb}
+.story-detail section div,.story-stage header{display:flex;gap:16px;align-items:center}
+.story-detail button,.story-stage button{display:flex;gap:8px;align-items:center;border:0;border-radius:28px;padding:13px 24px;background:#ffffff24;color:inherit;cursor:pointer;backdrop-filter:blur(18px)}
+.story-detail button:hover,.story-stage button:hover{background:#ffffff3d}
+.story-detail .story-go{font-weight:600;color:#19352b;background:#fffcf5;padding:15px 28px;font-size:16px}
+.story-detail .story-go:hover{background:#e7f6e9}
+.story-detail .detail-back{position:absolute;top:24px;left:24px;color:#1f322e;background:#fffdf2cc;padding:8px 14px}
+/* Ren'Py owns the Win32 client area. An opaque overlay or inert alone still
+   lets Chromium repaint the workbench (e.g. the pulsing unsaved indicator)
+   over the native child. Keep React and its jobs alive without painting it. */
+.workbench-shell:has(> .story-stage) > :not(.story-stage){display:none!important}
+.story-stage{background:#09100f}
+.stage-art{position:absolute;inset:0;transform:scale(1.02);animation:wide-enter 6s ease-out both}
+.stage-art:after{background:linear-gradient(#06100e95,#0c14146b 28%,#040b09b8 78%),radial-gradient(ellipse at center,#09161b73,transparent 65%);z-index:0}
+.story-stage.mounted .stage-art{display:none}
+.story-stage header{position:absolute;z-index:1;inset:0 0 auto;height:72px;padding:0 calc(14px + 100vw - env(titlebar-area-width,calc(100vw - 144px))) 0 20px}
+.story-stage header > span{flex:1;height:48px;align-self:flex-start}
+.story-stage header button{font-size:14px;flex:none;padding:10px 18px;background:#0c17229e;box-shadow:inset 0 0 0 1px #ffffff40;backdrop-filter:blur(var(--glass-blur,16px))}
+.story-stage section{pointer-events:none;display:grid;place-content:center;justify-items:center;gap:20px;height:100%;font-size:13px;letter-spacing:.12em;text-shadow:0 2px 12px #07110f;animation:wide-up .45s both}
+.story-stage section :is(h2,small){max-width:85vw;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.story-stage section h2{margin:0;font:600 clamp(28px,3vw,44px)/1.5 var(--font-serif);color:inherit}
+.story-stage section small{font:500 16px/1.45 var(--font-serif);opacity:.86}
+.story-stage section i{width:98px;height:2px;background:#ffffff4a;overflow:hidden;border-radius:2px}
+.story-stage section i:after{content:'';display:block;width:40px;height:2px;background:#bce9da;animation:wide-progress 1.25s linear infinite}
+@keyframes wide-enter{from{transform:scale(1.07)}to{transform:scale(1.02)}}
+@keyframes wide-progress{from{transform:translateX(-42px)}to{transform:translateX(100px)}}
+@keyframes wide-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:1150px){.workspace-topbar .workspace-services,.workspace-topbar .workspace-breadcrumb{display:none}.workspace-toolbar .workspace-project{max-width:95px}}
+@media(max-width:970px){.bookshelf-page .volumes{grid-template-columns:repeat(2,minmax(0,1fr))}.bookshelf-section-head{gap:8px}.bookshelf-section-head h1 small,.workspace-toolbar .workspace-project,.workspace-toolbar .top-icon span,.shelf-mark small{display:none}.workspace-toolbar .btn{padding:6px}.workbench-shell .workspace-topbar{padding-left:14px}.workbench-shell .split-switch button{min-width:52px;padding:6px 9px}.workbench-shell .workbench-sidebar{width:143px}.workbench-shell .workspace-brand{padding-left:15px}.bookshelf-section-head .shelf-button{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){.workbench-shell *,.workbench-shell :before,.workbench-shell :after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Classics keeps the dark tinted text panels on top of its scenic art. */
+.workbench-shell .reader-stage{
+ --ink-050:#f4f6f3;--ink-100:#e0e8e3;--ink-200:#d0dbd6;--ink-300:#c6d2d0;--ink-400:#adbbb6;
+ --ink-500:#47605a;--ink-600:#304842;--teal-200:#bce8de;--teal-300:#a6dbcc;--teal-500:#85bdad;
+ --gold-400:#e8cc97;--text-secondary:#dce6e1;--text-muted:#bccdc6;--foreground:#ffffff;color:#f2f4ef
+}
+.workbench-shell .reader-stage .btn{color:#183931;background:#ecf1ec}
+.workbench-shell :is(.asset-gallery article,.editor-caption,.editor-caption strong,.art-info .reading-edit-item,.art-dialog .reading-edit-item,.style-review>summary h2){color:var(--foreground)}
+.workbench-shell :is(.editor-progress,.editor-tools summary,.asset-gallery p,.reading-character-meta,.reading-edit-details summary,.reading-source-line,.art-state,.art-dialog summary,.art-info .reading-edit-details summary,.editor-empty,.series-manage p,.role-edit p,.role-edit small,.work-resume,.project-tools p,.diagnostic-tools p,.style-review>summary span,.settings-section>summary span,.project-tools>summary span){color:var(--text-muted)}
+.workbench-shell :is(.project-tools,.settings-page,.style-review,.optional-step,.chars-page,.scenes-page,.editor-tools) summary{color:var(--accent)}
+.workbench-shell :is(.diagnostic-tools,.project-tools details){border-color:var(--border)}
+.workbench-shell :is(.role-edit input:not([type=checkbox],[type=range]),.merge-list label,.merge-photo,.art-dialog input:not([type]),.art-dialog select,.art-dialog textarea,.art-info .reading-edit-item textarea){background:var(--surface-muted);color:var(--foreground);border-color:var(--border-strong)}
+.workbench-shell :is(.merge-list label,.merge-photo):has(:checked){border-color:var(--accent);color:var(--accent)}
+.workbench-shell .art-dialog:has(>.task-drawer){margin-top:48px;height:calc(100vh - 48px);max-height:calc(100vh - 48px)}
+.workbench-shell .shelf-entry .wide-name small{font-size:48%}
+.workbench-shell .bookshelf-page .bookshelf-actions button{border-radius:22px}
+.story-detail.busy section{opacity:.35}
+.story-detail section{transition:opacity .22s}
+.story-detail.busy::before{position:absolute;inset:0;display:grid;place-items:center;background:#13252177;color:white;content:'正在打开作品…';backdrop-filter:blur(6px);z-index:2}
+@media(prefers-reduced-motion:no-preference){
+ .poster-fav[aria-pressed=true] svg{animation:wide-heart .33s ease-out}
+ .workbench-shell .in-progress-book{animation:wide-fade .25s both}
+ .workbench-shell .bookshelf-page .volumes,.story-stage{animation:wide-fade .24s both}
+ @keyframes wide-fade{from{opacity:0}to{opacity:1}}
+ @keyframes wide-heart{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+}
+
+.shelf-entry:has(dialog[open]){transform:none;animation:none}
+.workbench-shell .story-detail .detail-back{app-region:no-drag}
+.workbench-shell .story-detail:before{content:'';position:absolute;top:0;left:0;height:48px;width:100%;app-region:drag}
+.workbench-shell .story-detail.busy:before{height:100%;app-region:no-drag;content:'正在打开作品…'}
+.workbench-shell .reader-stage summary{color:var(--ink-200)}
+.workbench-shell .settings-page :is(input[type=checkbox],input[type=radio]){accent-color:var(--accent)}
+.workbench-shell .asset-gallery article .editor-caption strong{color:var(--foreground)}
+.workbench-shell .asset-gallery article p{color:var(--text-muted)}
+.workbench-shell .editor-progress,.workbench-shell .editor-tools summary{color:var(--text-secondary)}
+@media(max-width:880px){.bookshelf-section-head .bookshelf-actions{gap:5px}.bookshelf-section-head h1{font-size:22px}}
