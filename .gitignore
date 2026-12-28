@@ -27,6 +27,10 @@ coverage/
 *.save
 recent-projects.json
 credentials.json
+settings.json
+*.har
+*.saz
+*.p12
 *.pem
 *.key
 *.pfx
