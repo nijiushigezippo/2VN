@@ -1,10 +1,24 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { prepareCheckpoint, type AssetIndex, type WorkEntry } from '@shared/checkpoint';
 import { projectInstance } from '@shared/reading-progress';
 import type { RecentProject } from '@shared/bookshelf';
 import type { Project } from '@shared/schema';
 
 export function useBookshelf(setError: (message: string) => void) {
+  const [favorites,setFavorites]=useState<string[]>(()=>{
+    try {
+      const cached=JSON.parse(localStorage.getItem('inkscene-favorites') || '[]');
+      return Array.isArray(cached) ? cached : [];
+    } catch { return []; }
+  });
+  const previousFavorites=useRef(favorites);
+  useEffect(()=>{
+    if (previousFavorites.current===favorites) return;
+    previousFavorites.current=favorites;
+    try { localStorage.setItem('inkscene-favorites',JSON.stringify(favorites)); } catch { /* session only */ }
+  },[favorites]);
+  const toggleFavorite = (key:string) => setFavorites(prev =>
+    prev.includes(key) ? prev.filter(item=>item!==key) : [...prev,key]);
   const [lastReader, setLastReader] = useState<string | null>(null);
   const [recentProjects, setRecentProjects] = useState<RecentProject[]>([]);
   const [shelfLoaded,setShelfLoaded] = useState(!window.inkscene?.listRecentProjects);
@@ -14,13 +28,19 @@ export function useBookshelf(setError: (message: string) => void) {
   const cache = useRef<(AssetIndex & { instance: string }) | undefined>();
   const generation = useRef(0);
 
-  const refreshBookshelf = useCallback(async () => {
+  const refreshBookshelf = useCallback(async (firstSave?: {draftKey:string; filePath:string}) => {
     if (!window.inkscene?.listRecentProjects) return;
     const version = ++generation.current;
     const [result, drafts, last] = await Promise.all([
       window.inkscene.listRecentProjects().catch(() => null), window.inkscene.listWork?.().catch(() => null),
       window.inkscene.lastReaderKey?.().catch(() => null)
     ]);
+    if (firstSave && result?.ok) {
+      const saved = result.data.find(b=>b.filePath.toLowerCase()===firstSave.filePath.toLowerCase());
+      const key = saved?.recoveryKey || firstSave.filePath;
+      setFavorites(prev=>prev.includes(firstSave.draftKey)
+        ? [...new Set(prev.map(item=>item===firstSave.draftKey ? key : item))] : prev);
+    }
     if (version !== generation.current) return;
     setShelfLoaded(true);
     if (last?.ok) setLastReader(last.data);
@@ -62,5 +82,5 @@ export function useBookshelf(setError: (message: string) => void) {
   }, [setError]);
   const unlinked = snapshots.filter(entry => !recentProjects.some(book => book.recoveryKey === entry.key));
   const orphanReader = !!lastReader && !recentProjects.some(book => book.recoveryKey === lastReader);
-  return { orphanReader, unlinked, snapshots, setSnapshots, recentProjects, refreshBookshelf, checkpoint, shelfLoaded };
+  return { orphanReader, unlinked, snapshots, setSnapshots, recentProjects, refreshBookshelf, checkpoint, shelfLoaded, favorites, toggleFavorite };
 }

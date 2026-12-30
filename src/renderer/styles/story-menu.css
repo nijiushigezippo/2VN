@@ -12,8 +12,8 @@ dialog.story-menu[open]{
     linear-gradient(72deg,#06181cd9 0%,#0d232850 56%,#0a1c2045),
     radial-gradient(ellipse 32% 14% at 100% 0,#f5f5eede,transparent)}
 .story-menu.browsing:after{background:linear-gradient(160deg,#101d2a72,#08131fcf),radial-gradient(ellipse 36% 15% at 100% 0%,#faf9ee,transparent);backdrop-filter:blur(18px)}
-.story-menu .story-bar{display:flex;align-items:center;position:absolute;top:0;left:0;right:0;height:64px;
-  padding:0 3%;gap:26px;app-region:drag;z-index:1}
+.story-menu .story-bar{display:flex;align-items:flex-start;position:absolute;top:0;left:0;right:0;height:64px;
+  box-sizing:border-box;padding:var(--story-inset) var(--story-inset) 0;gap:26px;app-region:drag;z-index:1}
 .story-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
 .story-menu button{display:flex;align-items:center;justify-content:center;color:inherit;border:none;cursor:pointer;
   padding:0;background:transparent;font:inherit;app-region:no-drag;transition:background .2s,transform .2s,color .2s,opacity .2s}

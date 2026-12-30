@@ -417,6 +417,7 @@ export function ReadingSetupPage({
   preparationProgress,
   textConfigured, imageConfigured, taskStatus, onChooseMode, onViewTasks,
   onPick,
+  draft, onDraftChange,
   onImportText,
   onDemo,
   onStartPreparation,
@@ -458,6 +459,8 @@ export function ReadingSetupPage({
   taskStatus?: string;
   onChooseMode: () => void;
   onPick: (encoding: 'auto' | 'utf-8' | 'gb18030' | 'utf-16le' | 'utf-16be') => void;
+  draft: {title:string; text:string};
+  onDraftChange: (changes:{title?:string; text?:string})=>void;
   onImportText: (text: string, title: string, encoding?: 'utf-8' | 'utf-8-bom' | 'gb18030' | 'utf-16le' | 'utf-16be') => void;
   onDemo: () => void;
   onStartPreparation: () => void;
@@ -512,8 +515,7 @@ export function ReadingSetupPage({
   const [diagnostics, setDiagnostics] = useState(false);
   useEffect(() => { if (focusStyle) setOptions(true); }, [focusStyle]);
   const [dragOver, setDragOver] = useState(false);
-  const [pasteText, setPasteText] = useState('');
-  const [pasteTitle, setPasteTitle] = useState('未命名小说');
+  const {text:pasteText, title:pasteTitle} = draft;
   const [autoContinueDraft, setAutoContinueDraft] = useState(plan.autoContinue);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -669,20 +671,20 @@ export function ReadingSetupPage({
               aria-label="小说标题"
               placeholder="小说标题"
               value={pasteTitle}
-              onChange={event => setPasteTitle(event.target.value)}
+              onChange={event => onDraftChange({title:event.target.value})}
             />
             <textarea
               className="paste-area"
               aria-label="小说正文"
               placeholder="在此粘贴小说正文..."
               value={pasteText}
-              onChange={event => setPasteText(event.target.value)}
+              onChange={event => onDraftChange({text:event.target.value})}
             />
             <div className="paste-actions">
             <span>{pasteText.length.toLocaleString('zh-CN')} 字符</span>
             <button
               className="btn btn-accent"
-              onClick={() => onImportText(pasteText, pasteTitle || '未命名小说', 'utf-8')}
+              onClick={() => onImportText(pasteText, pasteTitle || '未命名小说')}
               disabled={!pasteText.trim() || busy}
             >
               下一步 · 选择模式<ArrowRight size={16}/>

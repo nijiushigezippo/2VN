@@ -72,6 +72,9 @@ function validateAndStoreComfy(config: AppSettings['imageProvider']['comfyui'],l
   }
 }
 export async function saveSettings(settings:AppSettings,keys?:{text?:string;image?:string;clearText?:boolean;clearImage?:boolean}) {
+  if ((keys?.clearText && keys.text !== undefined) || (keys?.clearImage && keys.image !== undefined)) {
+    throw new Error('不能同时更新和清除同一项密钥，请重新选择。');
+  }
   const validated=AppSettingsSchema.parse(settings);
   validated.textProvider.baseUrl=normalizeBaseUrl(validated.textProvider.baseUrl);
   validated.imageProvider.baseUrl=normalizeBaseUrl(validated.imageProvider.baseUrl);

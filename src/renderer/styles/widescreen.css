@@ -68,7 +68,8 @@
 .story-detail button:hover,.story-stage button:hover{background:#ffffff3d}
 .story-detail .story-go{font-weight:600;color:#19352b;background:#fffcf5;padding:15px 28px;font-size:16px}
 .story-detail .story-go:hover{background:#e7f6e9}
-.story-detail .detail-back{position:absolute;top:24px;left:24px;color:#1f322e;background:#fffdf2cc;padding:8px 14px}
+:root{--story-inset:24px}
+.story-detail .detail-back{position:absolute;top:var(--story-inset);left:var(--story-inset);color:#1f322e;background:#fffdf2cc;padding:8px 14px}
 /* Ren'Py owns the Win32 client area. An opaque overlay or inert alone still
    lets Chromium repaint the workbench (e.g. the pulsing unsaved indicator)
    over the native child. Keep React and its jobs alive without painting it. */

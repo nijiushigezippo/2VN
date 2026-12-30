@@ -8,6 +8,18 @@ interface Volume extends BookSummary {
   position?: { timestamp: string | null };
 }
 
+// Inheritance uses the saved volume number, independent of the library's display order.
+export function sequelSourceProblem(books: readonly BookSummary[], source?: BookSummary) {
+  const series = source?.series;
+  if (!series) return '请重新选择系列。';
+  const volumes = books.filter(book => book.series?.id === series.id);
+  if (volumes.some(book => book.series!.volume > series.volume)) return '前卷已变化，请重新选择最新作品。';
+  if (volumes.filter(book => book.series!.volume === series.volume).length > 1) {
+    return '来源作品存在重复副本，请先将多余副本移出系列。';
+  }
+  return series.volume >= 9999 ? '系列作品已达上限。' : '';
+}
+
 function readingTime(book: Volume) {
   return Math.max(Date.parse(book.lastReadAt || '') || 0, Date.parse(book.position?.timestamp || '') || 0);
 }

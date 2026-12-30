@@ -101,7 +101,7 @@ import {
 import { CharacterStudioPage } from './pages/CharacterStudioPage';
 import { ScenesPage } from './pages/ScenesPage';
 import { ReaderPage } from './pages/ReaderPage';
-import { SettingsPage } from './pages/SettingsPage';
+import { SettingsPage, type KeyDraft, type SettingsTarget } from './pages/SettingsPage';
 import { RenpyPage } from './pages/RenpyPage';
 import { ReadingSetupPage } from './pages/ReadingSetupPage';
 import { inheritSeries } from '@shared/series';
@@ -143,17 +143,23 @@ function errorMessage(error: unknown): string {
 
 if (typeof window !== 'undefined' && window.inkscene) setMediaValidator(() => true);
 
+const emptyImport = {
+  title: '未命名小说', text: '', sourceId: '', seriesTitle: '',
+  encoding: 'utf-8' as Project['novel']['encoding']
+};
+
 function App() {
   const appearance = useShelfLook();
+  const [page, setPage] = useState<PageKey>('library');
   const { open: openFile, preferProject, recoveryDialog, chapterDialog, pickChapter,
-    storyDialog, pickStory, dismissStory } = useProjectOpen(appearance.look.paused);
-  const [prequel,setPrequel]=useState<string>();
+    storyDialog, pickStory, dismissStory } = useProjectOpen(appearance.look.paused, page==='library' ? '作品库' : '返回'+PAGE_LABELS[page]);
+  const [draft, setDraft] = useState(emptyImport);
+  const hasDraft = !!(draft.text || draft.title !== emptyImport.title || draft.sourceId || draft.seriesTitle);
   const [seriesView,setSeriesView]=useState<'manage'|'cast'>();
   const [modeDialog, setModeDialog] = useState<{ incoming?: Project } | null>(null);
   const [project, setProject] = useState<Project | null>(null);
   const [filePath, setFilePath] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [page, setPage] = useState<PageKey>('library');
   const [shotDiagnostics, setShotDiagnostics] = useState(false);
   const [editorId, setEditorId] = useState<string>();
 
@@ -166,6 +172,11 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [settings, setSettings] = useState<AppSettings | null>(() => AppSettingsSchema.parse({ schemaVersion: 1 }));
   const [settingsDraft, setSettingsDraft] = useState<AppSettings | null>(null);
+  const [settingsTarget,setSettingsTarget] = useState<SettingsTarget>();
+  useEffect(()=>{ if (page!=='settings') setSettingsTarget(undefined); },[page]);
+  // Session only. Never include pending credentials in settings drafts or project snapshots.
+  const [keyDraft, setKeyDraft] = useState<KeyDraft>({});
+  const pendingKeys = keyDraft.text !== undefined || keyDraft.image !== undefined;
   const [keyStatus, setKeyStatus] = useState<{ text: boolean; image: boolean; imagePlatforms?: string[] }>({ text: false, image: false });
   const [connectionChecks, setConnectionChecks] = useState<Partial<Record<'text' | 'image', boolean>>>({});
   const [showBrowserWarn, setShowBrowserWarn] = useState(IS_BROWSER);
@@ -215,14 +226,14 @@ function App() {
 
   useEffect(() => {
     const prevent = (event: BeforeUnloadEvent) => {
-      if (dirty && project) {
+      if ((dirty && project) || hasDraft || pendingKeys) {
         event.preventDefault();
         event.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', prevent);
     return () => window.removeEventListener('beforeunload', prevent);
-  }, [dirty, project]);
+  }, [dirty, project, hasDraft, pendingKeys]);
 
   useEffect(() => {
     if (IS_BROWSER) return;
@@ -237,7 +248,7 @@ function App() {
     });
   }, []);
 
-  const { orphanReader, unlinked, snapshots, setSnapshots, recentProjects, refreshBookshelf, checkpoint, shelfLoaded } = useBookshelf(setError);
+  const { orphanReader, unlinked, snapshots, setSnapshots, recentProjects, refreshBookshelf, checkpoint, shelfLoaded, favorites, toggleFavorite } = useBookshelf(setError);
   useEffect(() => { setConnectionChecks({}); }, [settings]);
 
   // Suppress a switch warning only when the sole change is a bookmark that
@@ -485,7 +496,9 @@ function App() {
   }
 
   const handleNew = async () => {
+    if (hasDraft && !window.confirm('放弃尚未导入的草稿并新建作品？')) return;
     if (!await guardReplace()) return;
+    setDraft(emptyImport);
     closeCurrentProject();
     navigateWorkspace('novel-import');
   };
@@ -558,6 +571,11 @@ function App() {
     if (!current || liveSession) return;
     const index = await pickChapter(current);
     if (index === null || projRef.current?.id !== current.id) return;
+    jumpToChapter(index);
+  }
+
+  function jumpToChapter(index:number) {
+    if (!projRef.current || liveSession) return;
     preferProject.current = true;
     commitProject(storyAt(projRef.current, index));
     openReaderRoute();
@@ -583,7 +601,7 @@ function App() {
   }
 
   const handleSave = async (saveAs = false) => {
-    if (!project) return;
+    if (!project || page === 'novel-import') return;
     if (IS_BROWSER) {
       setError('浏览器预览模式不支持保存项目文件。可导出 JSON 备份。');
       return;
@@ -601,16 +619,17 @@ function App() {
         void checkpoint(persistentSnapshot(copy));
       }
       if (unchanged) setDirty(false);
-      setNotice({text:unchanged ? '项目已保存' : '已保存，后续更改仍需保存'});
-      await refreshBookshelf();
+      setNotice({text:unchanged ? '已保存《' + snapshot.name + '》' : '已保存，后续更改仍需保存'});
+      await refreshBookshelf(filePath ? undefined : {draftKey:projectInstance(snapshot), filePath:result.data.filePath});
       return unchanged;
     }
     return false;
   };
 
   function addSequel(id:string) {
+    if (hasDraft && draft.sourceId !== id && !window.confirm('放弃尚未导入的草稿并添加续集？')) return;
     setSeriesView(undefined);
-    setPrequel(id);
+    if (draft.sourceId !== id) setDraft({...emptyImport, sourceId:id});
     navigateWorkspace('novel-import');
   }
 
@@ -900,7 +919,6 @@ function App() {
   };
 
   function chooseMode(mode: ReadingMode, automatic: boolean, fullImages = false, series?:Project["series"]) {
-    setPrequel(undefined);
     const incoming = modeDialog?.incoming;
     const source = incoming ?? projRef.current;
     if (!source) return;
@@ -924,6 +942,7 @@ function App() {
     const next = selectMode(incoming && series ? {...source,series} : source, mode, scope);
     productionAuto.current = automatic;
     if (incoming) {
+      setDraft(emptyImport);
       replaceProject(next, true);
       setFilePath(null);
       void checkpoint(next);
@@ -2048,8 +2067,10 @@ function App() {
     const result = await runBusy('保存设置', () => window.inkscene.saveSettings(next, keys));
     if (result?.ok) {
       setSettings(result.data.settings);
-      setNotice({text:'设置已保存'});
+      const cleared = [keys?.clearText && '文本模型', keys?.clearImage && '图像服务'].filter(Boolean);
+      setNotice({text:cleared.length ? '已清除' + cleared.join('和') + '密钥' : '设置已保存'});
       setSettingsDraft(null);
+      setKeyDraft({});
       setKeyStatus(result.data.keyStatus);
       queueMicrotask(() => {
         triggerAutoPreparation();
@@ -2246,7 +2267,6 @@ function App() {
     if (error && onBookshelf) document.querySelector<HTMLDialogElement>('.story-detail[open]')?.close();
   },[error,onBookshelf]);
   useEffect(() => { if (onBookshelf) void refreshBookshelf(); }, [onBookshelf, refreshBookshelf]);
-  useEffect(()=>{if (page!=='novel-import') setPrequel(undefined);},[page]);
   const orderedSeries=project?.series ? recentProjects.filter(b=>b.series?.id===project.series!.id).sort(bySeriesOrder) : [];
   const seriesIndex=orderedSeries.findIndex(b=>b.filePath===filePath);
   const following=seriesIndex>=0 ? orderedSeries[seriesIndex+1] : undefined;
@@ -2271,23 +2291,25 @@ function App() {
   const providerLabel = protocol && isCloud(protocol) ? CLOUDS[protocol].name :
     protocol === 'comfyui' ? 'ComfyUI' : '图像服务';
   const connections = [
-    { label: '文本模型', configured: textConfigured, checked: connectionChecks.text },
-    { label: providerLabel, configured: imageConfigured, checked: connectionChecks.image }
-  ];
+    { section:'text', label: '文本模型', configured: textConfigured, checked: connectionChecks.text },
+    { section:'image', label: providerLabel, configured: imageConfigured, checked: connectionChecks.image }
+  ] as const;
 
   const nextVolumeAction = following && !liveSession && (project?.readingProgress.finished || activeBook?.progress===100) &&
     <div className="series-line">本卷已读完<button className="btn btn-accent" disabled={busy}
       onClick={()=>void handleOpen(following.id)}>阅读下一卷 · {following.title}</button></div>;
   const fileActions = <>
-    {project && <div className="workspace-project">
+    {page === 'novel-import' ? hasDraft && <span className="workspace-project-title" title="切换页面时保留，退出后丢弃">草稿未保存</span> : project && <div className="workspace-project">
       <span className="workspace-project-title" title={filePath ?? project.name}>{project.name}</span>
       {dirty && <span className="dirty-dot" title="未保存" aria-label="未保存" />}
     </div>}
     {(!onBookshelf || project) && <>
       <button className="btn" onClick={handleNew} disabled={busy}><FilePlus2 size={15}/>新建</button>
       <button className="btn" onClick={() => void handleOpen()} disabled={busy || IS_BROWSER}><FolderOpen size={15}/>打开</button>
-      <button className="btn" onClick={() => handleSave(false)} disabled={!project || busy || IS_BROWSER}><Save size={15}/>保存</button>
-      <button className="btn" onClick={() => handleSave(true)} title={liveSession ? "请先退出实时阅读，再另存为副本" : "保存为独立副本"} disabled={!project || busy || IS_BROWSER || !!liveSession || liveStopping}><CopyPlus size={15}/>另存为</button>
+      {page !== 'novel-import' && <>
+        <button className="btn" onClick={() => handleSave(false)} disabled={!project || busy || IS_BROWSER}><Save size={15}/>保存</button>
+        <button className="btn" onClick={() => handleSave(true)} title={liveSession ? "请先退出实时阅读，再另存为副本" : "保存为独立副本"} disabled={!project || busy || IS_BROWSER || !!liveSession || liveStopping}><CopyPlus size={15}/>另存为</button>
+      </>}
     </>}
   </>;
   const workspaceTools = <>
@@ -2322,6 +2344,7 @@ function App() {
             restore={key=>{setPanel(null);void restoreWork(key);}} forget={forgetWork}/>}
       </TaskDrawer>}
       {panel === 'search' && <QuickSearch close={()=>setPanel(null)} openBook={(id,edit)=>void handleOpen(id,edit)}
+        chapters={!liveSession ? project?.novel.chapters : undefined} jump={jumpToChapter}
         recent={recentProjects.filter(item=>item.filePath.toLowerCase()!==filePath?.toLowerCase())}
         actions={[
           ...(activeBook ? [{name:activeBook.title, detail:'当前作品',open:enterActiveStory, edit:()=>navigateWorkspace('reading')}] : []),
@@ -2334,8 +2357,9 @@ function App() {
         ]}/>}
 
       {modeDialog && (modeDialog.incoming || project) && <ReadingModeDialog references={artActions.cgEnabled}
-        books={recentProjects} sourceId={prequel}
-        book={(modeDialog.incoming ?? project)!} importing={!!modeDialog.incoming} close={() => {setModeDialog(null);setPrequel(undefined);}}
+        books={recentProjects} sourceId={draft.sourceId} seriesTitle={draft.seriesTitle}
+        onSeriesChange={(sourceId, seriesTitle)=>setDraft(prev=>({...prev, sourceId, seriesTitle}))}
+        book={(modeDialog.incoming ?? project)!} importing={!!modeDialog.incoming} close={() => setModeDialog(null)}
         choose={chooseMode} configured={textConfigured && !IS_BROWSER} images={imageConfigured}
         unified={!!settings && !!directorCapacity(settings.textProvider)} large={(settings?.textProvider.maxTokens ?? 0) >= 8192} />}
       {showBrowserWarn && (
@@ -2410,11 +2434,11 @@ function App() {
             {fileActions}
             {workspaceTools}
             <div className="workspace-services" aria-label="服务配置状态">
-              {connections.map(({ label, configured, checked }) => {
+              {connections.map(({ section, label, configured, checked }) => {
                 const status = checked === true ? '上次连接测试通过' : checked === false ? '上次连接测试失败' : configured ? '已配置' : '待配置';
                 const tone = checked === true ? 'is-ready' : checked === false ? 'is-failed' : configured ? 'is-configured' : '';
                 return <button type="button" key={label} title={`${label} · ${status}`} aria-label={`${label} · ${status}`}
-                  onClick={() => navigateWorkspace('settings')}>
+                  onClick={() => {setSettingsTarget({section}); navigateWorkspace('settings');}}>
                   <span className={`workbench-dot ${tone}`} aria-hidden="true" />{label}
                 </button>;
               })}
@@ -2427,6 +2451,7 @@ function App() {
         <main className="content" key={onBookshelf ? 'library' : page}>
           {!onBookshelf && nextVolumeAction}
           {onBookshelf && <BookshelfPage recent={recentProjects} active={activeBook}
+            favorites={favorites} toggleFavorite={toggleFavorite}
             activeDirty={dirty} activeRunning={preparation.running || assetState.running}
             appearance={appearance} onPreview={rememberPreview}
             loaded={shelfLoaded}
@@ -2487,6 +2512,7 @@ function App() {
               onChooseMode={() => setModeDialog({})}
               imageConfigured={imageConfigured}
               onPick={handlePickNovel}
+              draft={draft} onDraftChange={changes=>setDraft(prev=>({...prev,...changes}))}
               onImportText={importFromText}
               onDemo={handleDemo}
               onStartPreparation={() => {
@@ -2637,6 +2663,7 @@ function App() {
           )}
           {page === 'reader' && project && !liveSession?.embedded && !leaving && (
             <ReaderPage
+              suspended={!!(panel || chapterDialog || storyDialog || recoveryDialog || modeDialog || seriesView)}
               developerMode={shotDiagnostics}
               onFirstTextAvailable={markClassicText}
               onBackgroundLoad={markClassicBackground}
@@ -2680,6 +2707,8 @@ function App() {
           )}
           {page === 'settings' && (
             <SettingsPage
+              target={settingsTarget} editingOnly={editOnlyRef.current}
+              keyDraft={keyDraft} setKeyDraft={setKeyDraft}
               appearance={appearance}
               project={project}
               sceneRevisits={sceneVisits.current.revisits}
@@ -2713,11 +2742,20 @@ function App() {
   );
 
   // ---- import actions ----
-  async function importFromText(text: string, title: string, encoding: 'utf-8' | 'utf-8-bom' | 'gb18030' | 'utf-16le' | 'utf-16be' = 'utf-8') {
+  function stageFileImport(incoming:Project) {
+    const {title, fullText:text, encoding} = incoming.novel;
+    if ((draft.text || draft.title !== emptyImport.title) && (text !== draft.text || title !== draft.title) &&
+        !window.confirm('使用所选文件替换当前导入草稿的标题和正文？')) return;
+    setDraft(prev=>({...prev,title,text,encoding}));
+    setModeDialog({incoming});
+  }
+
+  async function importFromText(text: string, title: string, fileEncoding?: Project['novel']['encoding']) {
     if (!await guardReplace()) return;
     try {
-      const next = createProject(text, title, encoding);
-      setModeDialog({ incoming: next });
+      const next = createProject(text, title, fileEncoding ?? draft.encoding);
+      if (fileEncoding) stageFileImport(next);
+      else setModeDialog({ incoming: next });
     } catch (exception) {
       setError(errorMessage(exception) || '导入失败');
     }
@@ -2731,7 +2769,7 @@ function App() {
     }
     const result = await runBusy('选择小说', () => window.inkscene.pickNovel(encoding), false);
     if (result?.ok && result.data) {
-      setModeDialog({ incoming: result.data });
+      stageFileImport(result.data);
     }
   }
 

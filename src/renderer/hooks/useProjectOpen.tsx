@@ -11,7 +11,7 @@ type Choice = 'local' | 'saved' | 'cancel';
 type Selection = { saved: Project; resolve(choice: Choice): void };
 type OpenResult = { project: Project; filePath: string; recovered: boolean; selected: boolean; load?: SlotChoice };
 
-export function useProjectOpen(paused: boolean) {
+export function useProjectOpen(paused: boolean, backLabel: string) {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [entry, setEntry] = useState<{ book: Project; pinKey: string; finish(action: StoryAction | null): void } | null>(null);
   const [unsaved, setUnsaved] = useState<{ title: string; finish(leave: boolean): void } | null>(null);
@@ -75,7 +75,7 @@ export function useProjectOpen(paused: boolean) {
     }
   }
 
-  const storyDialog = entry && <StoryMenu book={entry.book} pinKey={entry.pinKey} paused={paused} finish={entry.finish}/>;
+  const storyDialog = entry && <StoryMenu book={entry.book} pinKey={entry.pinKey} paused={paused} finish={entry.finish} backLabel={backLabel}/>;
   const recoveryDialog = unsaved ? <ArtDialog title="切换作品" close={() => confirmSwitch(false)}>
     <div className="recovery-options">
       <p>《{unsaved.title}》还有未保存的更改。切换作品会丢弃这些更改。</p>

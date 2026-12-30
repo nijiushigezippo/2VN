@@ -78,7 +78,7 @@ function createWindow() {
 
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-prevent-unload', event => {
-    const discard=process.env.INKSCENE_TEST_USER_DATA || dialog.showMessageBoxSync(mainWindow!,{type:'question',buttons:['继续编辑','放弃更改并退出'],defaultId:0,cancelId:0,message:'项目有未保存的更改',detail:'保存项目后，原文、图片和阅读进度才能在下次打开时恢复。'})===1;
+    const discard=process.env.INKSCENE_TEST_USER_DATA || dialog.showMessageBoxSync(mainWindow!,{type:'question',buttons:['继续编辑','放弃更改并退出'],defaultId:0,cancelId:0,message:'仍有未保存的内容',detail:'退出会丢失未保存的项目更改、导入草稿或待提交的密钥操作。'})===1;
     if(discard) event.preventDefault();
   });
   mainWindow.webContents.on('will-navigate', (e) => {

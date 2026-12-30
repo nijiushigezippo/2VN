@@ -34,17 +34,33 @@ const sections = [
   ['Ren’Py',MonitorPlay],['通用',SlidersHorizontal],['开发者工具',Braces]
 ] as const;
 
-function SettingsNavigation(){
+export type SettingsTarget = {section:'text'|'image'};
+function SettingsNavigation({target}:{target?:SettingsTarget}){
   const bar=useRef<HTMLDivElement>(null);
   const requested=useRef<number>();
   const [active,setActive]=useState(0);
   const panels=()=>Array.from(bar.current?.parentElement?.querySelectorAll<HTMLElement>('.settings-sections > .settings-section') ?? []);
+  function jump(i:number) {
+    const section=panels()[i];
+    if(!section)return;
+    requested.current=i;
+    setActive(i);
+    if(section instanceof HTMLDetailsElement)section.open=true;
+    requestAnimationFrame(()=>{
+      if(section.isConnected) section.scrollIntoView({block:'start',
+        behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
+  }
+  useEffect(()=>{
+    if(target) jump(target.section==='image' ? 1 : 0);
+  },[target]);
   useEffect(()=>{
     const main=bar.current?.closest('main');
     if(!main)return;
     const items=panels();
     const sync=()=>{
-      const edge=bar.current!.getBoundingClientRect().bottom+36;
+      if(!bar.current?.isConnected)return;
+      const edge=bar.current.getBoundingClientRect().bottom+36;
       // Opening a details panel can grow it while the smooth scroll is in progress.
       const target=requested.current;
       if(target!=null){
@@ -71,18 +87,15 @@ function SettingsNavigation(){
   },[]);
   return <div ref={bar} className="settings-jumps" role="group" aria-label="设置分区">
     {sections.map(([name,Icon],i)=>
-      <button key={name} aria-current={active===i?'location':undefined} onClick={()=>{
-        const section=panels()[i];
-        requested.current=i;
-        setActive(i);
-        if(section instanceof HTMLDetailsElement)section.open=true;
-        requestAnimationFrame(()=>section?.scrollIntoView({block:'start',
-          behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
-      }}><Icon size={15}/>{name}</button>)}
+      <button key={name} aria-current={active===i?'location':undefined} onClick={()=>jump(i)}><Icon size={15}/>{name}</button>)}
   </div>;
 }
 
+// undefined keeps the saved value, null removes it, a non-empty string replaces it.
+export type KeyDraft = {text?: string | null; image?: string | null};
+
 export function SettingsPage({
+  keyDraft, setKeyDraft, target, editingOnly,
   appearance,
   project, sceneRevisits, onOpenQuality, shotDiagnostics, onShotDiagnostics, planApproved, onPause, onAutoContinue,
   settings,
@@ -94,6 +107,10 @@ export function SettingsPage({
   busy
 }: {
   appearance:Appearance;
+  keyDraft:KeyDraft;
+  target?:SettingsTarget;
+  editingOnly:boolean;
+  setKeyDraft:React.Dispatch<React.SetStateAction<KeyDraft>>;
   project: Project | null;
   sceneRevisits: number;
   onOpenQuality: () => void;
@@ -114,10 +131,13 @@ export function SettingsPage({
   const [savedNotice, setSavedNotice] = useState('');
   const referencePanel = useRef<HTMLDetailsElement>(null);
   const imagePanel = useRef<HTMLDetailsElement>(null);
-  const [textKey, setTextKey] = useState('');
-  const [imageKey, setImageKey] = useState('');
-  const [clearText, setClearText] = useState(false);
-  const [clearImage, setClearImage] = useState(false);
+  const textKey = keyDraft.text ?? '';
+  const imageKey = keyDraft.image ?? '';
+  const clearText = keyDraft.text === null;
+  const clearImage = keyDraft.image === null;
+  function editKey(kind: keyof KeyDraft, value: string | null) {
+    setKeyDraft(prev=>({...prev,[kind]:value === '' ? undefined : value}));
+  }
   const [showAdvancedComfy, setShowAdvancedComfy] = useState(false);
   const [showAdvancedReference, setShowAdvancedReference] = useState(false);
   const [workflowNotice, setWorkflowNotice] = useState<string | null>(null);
@@ -333,8 +353,7 @@ export function SettingsPage({
     }
   };
   const clearImageDraft = () => {
-    setImageKey('');
-    setClearImage(false);
+    editKey('image','');
     setWorkflowNotice(null);
     setWorkflowErrors([]);
   };
@@ -438,10 +457,6 @@ export function SettingsPage({
     if (saved) {
       setSavedNotice(cloud && settings.imageProvider.enabled && (clearImage || (!hasKey && !imageKey.trim()))
         ? '设置已保存，请填写当前平台的 API Key 后再生成图片' : '设置已保存');
-      setTextKey('');
-      setImageKey('');
-      setClearText(false);
-      setClearImage(false);
       setSavedRenpyDirectories({
         sdkDirectory: settings.renpy.sdkDirectory,
         exportDirectory: settings.renpy.exportDirectory
@@ -462,7 +477,7 @@ export function SettingsPage({
         <p className="page-desc">配置 AI 服务提供商与应用偏好。默认不保存密钥，可选加密持久化。</p>
       </div>
 
-      <SettingsNavigation/>
+      <SettingsNavigation target={target}/>
       <div className="settings-sections">
         <div className="settings-section">
           <h2>文本模型</h2>
@@ -547,9 +562,9 @@ export function SettingsPage({
               </label>
               <input type="password" value={textKey}
                 placeholder="填入新密钥以更新，留空则不修改"
-                onChange={event => setTextKey(event.target.value)} />
+                disabled={busy} autoComplete="off" onChange={event => editKey('text', event.target.value)} />
               <label className="checkbox-inline">
-                <input type="checkbox" checked={clearText} onChange={event => setClearText(event.target.checked)} />
+                <input type="checkbox" disabled={busy} checked={clearText} onChange={event => editKey('text',event.target.checked ? null : '')} />
                 清除已保存的文本模型密钥
               </label>
             </div>
@@ -605,9 +620,9 @@ export function SettingsPage({
                 </label>
                 <input key={cloud} id="cloud-key" autoComplete="off" type="password" value={imageKey}
                   placeholder={hasKey ? '留空保留当前平台密钥' : '粘贴 API Key，无需填写 Bearer'}
-                  onChange={event=>{setImageKey(event.target.value);setClearImage(false);}} />
+                  disabled={busy} onChange={event=>editKey('image', event.target.value)} />
                 {hasKey && <label className="checkbox-inline">
-                  <input type="checkbox" checked={clearImage} onChange={e=>{setClearImage(e.target.checked);setImageKey('');}}/>
+                  <input type="checkbox" disabled={busy} checked={clearImage} onChange={e=>editKey('image',e.target.checked ? null : '')}/>
                   清除本平台密钥
                 </label>}
                 {cloud === 'dashscope' && <p className="form-hint">请使用百炼华北 2（北京）地域密钥。</p>}
@@ -678,9 +693,9 @@ export function SettingsPage({
                   </label>
                   <input type="password" value={imageKey}
                     placeholder="填入新密钥以更新，留空则不修改；本地服务可留空"
-                    onChange={event => setImageKey(event.target.value)} />
+                    disabled={busy} autoComplete="off" onChange={event => editKey('image', event.target.value)} />
                   <label className="checkbox-inline">
-                    <input type="checkbox" checked={clearImage} onChange={event => setClearImage(event.target.checked)} />
+                    <input type="checkbox" disabled={busy} checked={clearImage} onChange={event => editKey('image',event.target.checked ? null : '')} />
                     清除已保存的 OpenAI Images 密钥（ComfyUI 从不使用该密钥）
                   </label>
                 </div>
@@ -1003,7 +1018,11 @@ export function SettingsPage({
             {project.readingMode !== 'production' && <label><input type="checkbox" checked={project.readingPlan.autoContinue} disabled={busy}
               onChange={event => onAutoContinue(event.target.checked)}/> {project.readingMode === 'continuous' ? '后台持续分析全文' : '自动准备后文'}</label>}
             <label><input type="checkbox" checked={!project.readingPlan.paused} disabled={busy}
-              onChange={event => onPause(!event.target.checked)}/> 运行自动作画与续读</label>
+              onChange={event => onPause(!event.target.checked)}/> 允许自动作画与续读</label>
+            <p className="form-hint" role="status">{project.readingPlan.paused ? '自动生成已暂停。' :
+              editingOnly ? '当前仅编辑，自动生成已暂停。可在作品编辑页继续自动生成。' +
+                (project.readingMode !== 'production' ? '进入阅读后也会恢复。' : '') :
+              '已允许自动生成，将按阅读计划执行。'}</p>
             <p className="form-hint">操作立即应用于当前项目。后台请求可能产生模型费用，请用顶部「保存」保留项目偏好。</p>
           </div>}
           <h3>默认阅读引擎</h3>
@@ -1209,8 +1228,9 @@ export function SettingsPage({
               <p className="form-hint">关闭时密钥仅保留在当前会话，退出后清除。</p>
             </div>
             <div className="form-item">
-              <label>阅读字号 ({settings.fontSize}px)</label>
-              <input type="range" min={12} max={32} value={settings.fontSize}
+              <label htmlFor="classic-font-size">经典阅读器字号 ({settings.fontSize}px)</label>
+              <p className="form-hint">Ren’Py 实时阅读器请在阅读窗口内调整「文字大小」。</p>
+              <input id="classic-font-size" type="range" min={12} max={32} value={settings.fontSize}
                 onChange={event => update({ fontSize: parseInt(event.target.value) })} />
             </div>
           </div>
@@ -1228,7 +1248,7 @@ export function SettingsPage({
       </div>
 
       <div className="settings-footer">
-        <p className="muted" role="status">{savedNotice || '模型配置和阅读引擎在保存后生效。'}</p>
+        <p className="muted" role="status">{savedNotice || (clearText || clearImage ? '保存后将清除所选密钥。' : textKey || imageKey ? '密钥待更新，请保存设置。' : '模型配置和阅读引擎在保存后生效。')}</p>
         <button className="btn btn-accent btn-lg" onClick={handleSave} disabled={busy}><Save size={16}/>保存设置</button>
       </div>
     </div>

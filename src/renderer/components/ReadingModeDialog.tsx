@@ -1,4 +1,5 @@
 import { seriesGroups } from './Series';
+import { sequelSourceProblem } from '@shared/shelf-series';
 import type { RecentProject } from '@shared/bookshelf';
 import type { Series } from '@shared/schema';
 import React, { useMemo, useState } from 'react';
@@ -16,12 +17,14 @@ const descriptions = {
 };
 const preference = 'inkscene.preferredReadingMode';
 
-export function ReadingModeDialog({ references, books=[], sourceId, book, importing, close, choose, configured, images, large, unified }: {
-  references?:boolean; books?:RecentProject[]; sourceId?:string; book: Project; importing: boolean; close(): void; choose(mode: ReadingMode, automatic: boolean, fullImages?: boolean, series?:Series): void;
+export function ReadingModeDialog({ references, books=[], sourceId:selected, seriesTitle:title, onSeriesChange, book, importing, close, choose, configured, images, large, unified }: {
+  sourceId:string; seriesTitle:string; onSeriesChange(sourceId:string, title:string):void;
+  references?:boolean; books?:RecentProject[]; book: Project; importing: boolean; close(): void; choose(mode: ReadingMode, automatic: boolean, fullImages?: boolean, series?:Series): void;
   configured: boolean; images: boolean; large: boolean; unified?:boolean;
 }) {
-  const [selected,setSelected]=useState(sourceId ?? '');
-  const [title,setTitle]=useState('');
+  const groups = seriesGroups(books);
+  const stale = selected && selected !== 'new' && !groups.some(group => group.at(-1)?.id === selected);
+  const problem = selected && selected !== 'new' ? sequelSourceProblem(books, books.find(b=>b.id===selected)) : '';
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
   async function submit(mode:ReadingMode, auto:boolean, full=false) {
@@ -31,6 +34,7 @@ export function ReadingModeDialog({ references, books=[], sourceId, book, import
       if (!title.trim()) return setError('请填写系列名称。');
       return choose(mode,auto,full,{id:crypto.randomUUID(),volume:1,title:title.trim(),cast:[]});
     }
+    if (problem || stale) return setError(problem || '请重新选择系列。');
     setLoading(true);
     try {
       const result=await window.inkscene.seriesSource(selected);
@@ -73,13 +77,18 @@ export function ReadingModeDialog({ references, books=[], sourceId, book, import
       <p className="mode-book">{book.name}　·　{book.novel.fullText.length.toLocaleString()} 字　·　{book.novel.chapters.length} 章　·　{batches===null ? '全文编排，分批制作' : '预计 '+batches+' 批'}</p>
       {unified && <p className="reading-source-line">文本模型会通读原文并复核转场，超长作品按容量分卷。即读模式优先准备开头。</p>}
       {importing && <div className="series-line"><label>作品归属　<select disabled={loading} value={selected}
-        onChange={e=>{setSelected(e.target.value);setError('');}}>
+        onChange={e=>{onSeriesChange(e.target.value,'');setError('');}}>
         <option value="">独立作品</option><option value="new">新建系列</option>
-        {seriesGroups(books).map(list=>{const last=list[list.length-1]; return <option key={last.id} value={last.id}>{last.series!.title} · 继承《{last.title}》</option>;})}
+        {stale && <option disabled value={selected}>前卷已变化，请重新选择</option>}
+        {groups.map(list=>{
+          const last=list[list.length-1];
+          const issue=sequelSourceProblem(list,last);
+          return <option key={last.id} value={last.id} disabled={!!issue}>{last.series!.title} · {issue || '继承《'+last.title+'》'}</option>;
+        })}
       </select></label>
-      {selected==='new' && <input aria-label="系列名称" placeholder="输入系列名称" maxLength={80} value={title} onChange={e=>setTitle(e.target.value)}/>}
+      {selected==='new' && <input aria-label="系列名称" placeholder="输入系列名称" maxLength={80} value={title} onChange={e=>onSeriesChange('new',e.target.value)}/>}
       {selected && selected!=='new' && <small>{loading?'正在读取前卷…':'从已保存的前卷继承可用造型。同名待核的角色可在作品编辑中确认。'}</small>}
-      {error && <span role="alert">{error}</span>}</div>}
+      {(error || problem) && <span role="alert">{error || problem}</span>}</div>}
       <RadioCards className="mode-choices" aria-label="阅读模式" value={mode}
         options={modes.map(key => ({ value:key, label:modeNames[key], description:descriptions[key][0], meta:descriptions[key][1] }))}
         onValueChange={value => { setMode(value as typeof mode); setAuto(false); }} />

@@ -73,7 +73,8 @@ function Slots({ catalog, choose, refresh }: {
   </section>;
 }
 
-export function StoryMenu({book, pinKey, paused, finish}: {
+export function StoryMenu({book, pinKey, paused, finish, backLabel}: {
+  backLabel: string;
   book: Project; pinKey: string; paused: boolean; finish(action: StoryAction | null): void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -125,7 +126,7 @@ export function StoryMenu({book, pinKey, paused, finish}: {
     onCancel={e => { e.preventDefault(); back(); }}>
     <Landscape title={title} url={art}/>
     <header className="story-bar">
-      <button disabled={busy} onClick={back}><ChevronLeft size={18}/>{browser ? '返回故事' : '作品库'}</button>
+      <button disabled={busy} onClick={back}><ChevronLeft size={18}/>{browser ? '返回故事' : backLabel}</button>
       {browser && <span>{title}</span>}
     </header>
     {browser && catalog ? <Slots catalog={catalog} refresh={refresh} choose={choice => select({ kind: 'load', choice })}/> :

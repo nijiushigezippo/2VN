@@ -8,7 +8,7 @@ import { ArtDialog } from './ArtCard';
 import { SeriesCastLibrary } from './SeriesCastLibrary';
 import { useSeriesConfirm } from './SeriesConfirm';
 import {SeriesOrder} from './SeriesOrder';
-import {bySeriesOrder} from '@shared/shelf-series';
+import {bySeriesOrder, sequelSourceProblem} from '@shared/shelf-series';
 import { detachSeries } from './series-manager-model';
 import './series.css';
 import './series-manager.css';
@@ -46,10 +46,12 @@ export function SeriesShelf({books,project,busy,open,add,change}:{books:RecentPr
     </details>}</div>
     {groups.map(list=>{
       const last=list[list.length-1];
+      const problem=sequelSourceProblem(list,last);
       return <details key={last.series!.id}><summary>{last.series!.title}　·　{list.length} 卷</summary>
         <div className="series-line">{[...list].sort(bySeriesOrder).map((b,i)=><button key={b.id} className="btn" disabled={busy} onClick={()=>open(b.id)}>
           第 {i+1} 部　{b.title} · {b.progress}%</button>)}
-        <button className="btn btn-accent" disabled={busy} onClick={()=>add(last.id)}>＋ 添加续集</button></div>
+        <button className="btn btn-accent" disabled={busy || !!problem} onClick={()=>add(last.id)}>＋ 添加续集</button>
+        {problem && <span role="alert">{problem}</span>}</div>
       </details>;
     })}
   </section>;
@@ -110,11 +112,7 @@ function VolumeEditor({books, filePath, locked, change}:{
   const groups = seriesGroups(books.filter(row => pathKey(row.filePath)!==pathKey(filePath)));
   const sources = groups.map(list=>list[list.length-1]);
   const source = sources.find(b=>b.id===selection) ?? (!selection ? sources[0] : undefined);
-  const previous = source?.series;
-  const duplicate = previous && groups.find(list=>list[0].series!.id===previous.id)!
-    .filter(row=>row.series!.volume===previous.volume).length>1;
-  const joinProblem = !source ? '请重新选择系列。' : duplicate ? '请先将重复的最新作品移出系列。' :
-    previous!.volume>=9999 ? '系列作品已达上限。' : '';
+  const joinProblem = sequelSourceProblem(groups.flat(), source);
   return <section className="series-form">
     <div className="series-pills">
       <button disabled={locked} aria-pressed={!existing} onClick={()=>setExisting(false)}>新建系列</button>
@@ -236,10 +234,8 @@ export function SeriesManager({project, books, filePath, dirty, initial, busy, e
         <SeriesCastLibrary project={project} members={members} refresh={refresh} writing={setWriting} warn={warn} tools={tools}/> :
         <SeriesOrder active={active.id} rows={members} disabled={locked} guard={guard} store={order}
           add={()=>{
-            if(latest[0].series!.volume===latest[1]?.series!.volume){
-              setError('来源作品存在重复副本，请先将多余副本移出系列。');return;
-            }
-            if(latest[0].series!.volume>=9999){setError('系列作品已达上限。');return;}
+            const problem=sequelSourceProblem(members, latest[0]);
+            if(problem){setError(problem);return;}
             close();add(latest[0].id);
           }} remove={()=>{
             ask('移出系列','将《'+project.name+'》移出系列？已采用的立绘和阅读进度会保留，续集继承授权将关闭。','确认移出',()=>change());

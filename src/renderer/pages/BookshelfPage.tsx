@@ -1,6 +1,7 @@
 import { ArtDialog } from '../components/ArtCard';
 import { modeNames } from '@shared/reading-mode';
 import { isProjectPath } from '@shared/project-files';
+import { projectInstance } from '@shared/reading-progress';
 import { ShelfScenery, useShelfPreview, demoCover, readShelfPins, type Preview } from '../components/ShelfScenery';
 import { FramePicker, ShelfHeader, ShelfNavigation, type Appearance } from '../components/ShelfControls';
 import type { Project } from '@shared/schema';
@@ -128,7 +129,9 @@ function DeleteBookDialog({book,dirty,disabled,close,confirm}:{
 }
 
 export function BookshelfPage({ appearance, onPreview, project, loaded=true, suspended, toolbar, fileActions, seriesPanel, manageSeries, recent, shelfActions, active, activeDirty, activeRunning, busy, canOpenFile, canRecover, onImport, onOpenFile, onContinueActive,
-  onContinueRecent, onEditActive, onEditRecent, onRecover, onDemo }: {
+  onContinueRecent, onEditActive, onEditRecent, onRecover, onDemo, favorites, toggleFavorite }: {
+  favorites:string[];
+  toggleFavorite(key:string):void;
   project?: Project | null;
   appearance: Appearance;
   onPreview(frame:Preview):void;
@@ -187,16 +190,8 @@ export function BookshelfPage({ appearance, onPreview, project, loaded=true, sus
   const action = (run: () => void) => () => { setSelected(null); run(); };
   const [filter,setFilter] = useState(0);
   const entries = !books.length && loaded ? [demo] : books;
-  const [favorites,setFavorites]=useState<string[]>(()=>{
-    try {const cached=JSON.parse(localStorage.getItem('inkscene-favorites') || '[]');return Array.isArray(cached)?cached:[];}catch{return []}
-  });
-  const keyOf=(book:ShelfBook)=>book.recoveryKey || book.filePath || book.title;
-  const toggle=(book:ShelfBook)=>{
-    const key=keyOf(book);
-    const next=favorites.includes(key)?favorites.filter(x=>x!==key):[...favorites,key];
-    setFavorites(next);
-    try{localStorage.setItem('inkscene-favorites',JSON.stringify(next))}catch{/* session only */}
-  };
+  const keyOf=(book:ShelfBook)=>book.recoveryKey || book.filePath || (book.unsaved && project ? projectInstance(project) : book.title);
+  const toggle=(book:ShelfBook)=>toggleFavorite(keyOf(book));
   const filtered = entries.filter(b => filter===3 ? favorites.includes(keyOf(b)) : !filter || (filter === 1 ? b.progress < 100 && (b.progress > 0 || b.started) : b.progress === 100));
 
 
@@ -232,12 +227,15 @@ export function BookshelfPage({ appearance, onPreview, project, loaded=true, sus
     cancel();
     if(!blocked && focus?.id!==id) pending.current=window.setTimeout(()=>setFocusId(id),250);
   };
-  const step=(n:number)=>{
+  const step=(n:number, keyboard=false)=>{
     if(matching.length<2)return;
-    const next=(index+n+matching.length)%matching.length;
+    const selected=keyboard ? document.activeElement?.closest('.shelf-entry') : null;
+    const focused=selected && rail.current ? Array.from(rail.current.children).indexOf(selected) : -1;
+    const next=((focused>=0 ? focused : index)+n+matching.length)%matching.length;
     select(matching[next].id);
     const item=rail.current?.children[next];
     if(!item)return;
+    if(keyboard)item.querySelector<HTMLButtonElement>('.wide-card')?.focus({preventScroll:true});
     item.scrollIntoView({block:'nearest',inline:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   };
   useEffect(()=>cancel,[filter,stage,blocked,recent,scope?.id,grouped]);
@@ -250,7 +248,7 @@ export function BookshelfPage({ appearance, onPreview, project, loaded=true, sus
     if(!strip)return;
     const main=strip.closest('main');
     const selected=strip.querySelector<HTMLElement>('.is-preview');
-    if(scope)backButton.current?.focus({preventScroll:true});
+    if(scope) (selected?.querySelector<HTMLButtonElement>('.wide-card') ?? backButton.current)?.focus({preventScroll:true});
     if(from && !scope && !blocked) {
       (selected?.querySelector<HTMLButtonElement>('.collection-open') ?? selected?.querySelector<HTMLButtonElement>('.wide-card'))?.focus({preventScroll:true});
     }
@@ -275,8 +273,10 @@ export function BookshelfPage({ appearance, onPreview, project, loaded=true, sus
         e.preventDefault();
         leaveSeries();
       }else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        const target=e.target;
+        if(target instanceof Element && target.closest('button,a,summary') && !target.matches('.wide-card'))return;
         e.preventDefault();
-        step(e.key==='ArrowLeft'?-1:1);
+        step(e.key==='ArrowLeft'?-1:1,true);
       }
     };
     window.addEventListener('keydown',move);

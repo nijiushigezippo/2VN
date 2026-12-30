@@ -17,7 +17,9 @@ interface SearchItem {
   open: () => void;
   edit?: () => void;
 }
-export function QuickSearch({recent, actions, openBook, close}: {
+export function QuickSearch({recent, actions, openBook, close, chapters, jump}: {
+  chapters?: Project['novel']['chapters'];
+  jump(index:number):void;
   recent: RecentProject[];
   actions: SearchItem[];
   openBook(id:string, edit:boolean): void;
@@ -26,18 +28,31 @@ export function QuickSearch({recent, actions, openBook, close}: {
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { input.current?.focus(); }, []);
-  const items = actions.concat(recent.map(b => ({name:b.title,detail:[b.chapter, b.filePath.split(/[\\/]/).at(-1)].filter(Boolean).join(' · '),
-    open: () => openBook(b.id,false), edit: () => openBook(b.id,true)})))
-    .filter(b => (b.name+' '+(b.detail ?? '')).toLowerCase().includes(query.trim().toLowerCase()));
+  const term = query.trim().toLowerCase();
+  const matches = (b:SearchItem) => (b.name+' '+(b.detail ?? '')).toLowerCase().includes(term);
+  // A book without an explicit chapter can have its title as the only chapter.
+  // Keep the book and commands ahead of jumps, and bound the DOM for long novels.
+  const hits = term && chapters ? chapters.filter(c=>c.title.toLowerCase().includes(term)) : [];
+  const limit = 50;
+  const items:SearchItem[] = [
+    ...actions.filter(matches),
+    ...hits.slice(0,limit).map(c=>({name:c.title,detail:'当前作品 · 跳转章节',open:()=>jump(c.paragraphStartIdx)})),
+    ...recent.map(b => ({name:b.title,detail:[b.chapter, b.filePath.split(/[\\/]/).at(-1)].filter(Boolean).join(' · '),
+      open: () => openBook(b.id,false), edit: () => openBook(b.id,true)})).filter(matches)
+  ];
   function run(action: () => void) { close(); action(); }
   return <ArtDialog title="快速查找" close={close}>
     <div className="quick-search">
-      <label><Search size={18}/><input type="search" aria-label="搜索作品或操作" placeholder="搜索书名、章节或操作"
+      <label><Search size={18}/><input type="search" aria-label="搜索作品或操作" placeholder={chapters ? '搜索书名、本书章节、最近章节或操作' : '搜索书名、最近章节或操作'}
         value={query} ref={input} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{
           if (e.key==='Escape' && !e.nativeEvent.isComposing) { e.preventDefault(); close(); return; }
-          if (e.key==='Enter' && !e.nativeEvent.isComposing && items.length) run(items[0].open);
+          if (e.key==='Enter' && !e.nativeEvent.isComposing && items.length) {
+            e.preventDefault();
+            if (!e.repeat) run(items[0].open);
+          }
         }}/></label>
       {!items.length && <p className="editor-empty">没有匹配的作品或操作</p>}
+      {hits.length>limit && <p className="muted">本书匹配 {hits.length} 章，显示前 {limit} 章。可输入更完整的章名。</p>}
       {items.map((b,i) => <div key={i} className="quick-result">
         <button onClick={()=>run(b.open)}><BookOpen size={16}/><span>{b.name}</span><small>{b.detail}</small></button>
         {b.edit && <button aria-label={'编辑'+b.name} onClick={()=>run(b.edit!)}><PencilLine size={16}/></button>}

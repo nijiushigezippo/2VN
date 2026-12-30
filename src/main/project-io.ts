@@ -4,6 +4,7 @@ import { dispatchStorage, storageEnabled } from './storage-bridge';
 import { mapImages, mediaOf, originalImage } from './media-store';
 import { copyInstanceId, snapshotKey } from './work-snapshots';
 import { loadSeriesSnapshot, type SeriesSourceJob } from './series-source';
+import { sequelSourceProblem } from '../shared/shelf-series';
 import { projectInstance } from '../shared/reading-progress';
 import { dialog } from 'electron';
 import { randomUUID } from 'node:crypto';
@@ -172,8 +173,11 @@ async function readProjectFile(filePath: string, stage: boolean): Promise<Opened
 
 // Looking up a prequel must not rebind the current Save path or staged recovery.
 export async function readSeriesSource(id:string) {
-  const entry=(await listRecentProjects()).find(item=>item.id===id);
+  const books = await listRecentProjects();
+  const entry = books.find(item=>item.id===id);
   if (!entry?.series || !entry.recoveryKey) throw Error('请先保存前卷并刷新书架。');
+  const problem = sequelSourceProblem(books, entry);
+  if (problem) throw Error(problem);
   try {
     const job: SeriesSourceJob = {
       kind: 'seriesSource', file: entry.filePath, bundle: await checkBookFormat(entry.filePath),

@@ -5,7 +5,7 @@ const { _electron, expect } = require('@playwright/test');
 const root = path.resolve(__dirname, '..');
 fs.mkdirSync(path.join(root, '.task'), {recursive:true});
 const work = fs.mkdtempSync(path.join(root, '.task/ui-shelf-'));
-const write = (name, value) => fs.writeFileSync(path.join(work,name), JSON.stringify(value));
+const seedLibrary = require('./ui-test-library.cjs');
 const exe = process.argv[2];
 async function run() {
   console.log(work);
@@ -22,37 +22,35 @@ async function run() {
       await page.screenshot({path:path.join(work,name+'.png')});
       expect(await page.evaluate(()=>document.querySelector('.content').scrollWidth <= document.querySelector('.content').clientWidth)).toBe(true);
     };
-    const checkDetailBack = async name => {
+    const checkDetailBack = async (name,real=false) => {
+      const dialog = page.locator(real ? '.story-menu[open]' : '.story-detail[open]');
+      const expected = await page.locator('.wide-name').first().innerText();
       await page.locator('.wide-card').first().click();
-      const back = page.locator('.story-detail[open] .detail-back');
+      const back = dialog.locator(real ? '.story-bar button' : '.detail-back');
       await expect(back).toBeVisible();
-      await expect(back).toHaveCSS('top','24px');
-      await expect(back).toHaveCSS('left','24px');
-      await page.waitForTimeout(350);
+      if (real) await expect(dialog.locator('h1')).toHaveText(expected);
+      await expect.poll(async()=>{const rect=await back.boundingBox();return [rect?.x,rect?.y];}).toEqual([24,24]);
       await snap(name);
       await back.click();
-      await expect(page.locator('.story-detail[open]')).toHaveCount(0);
+      await expect(dialog).toHaveCount(0);
     };
     await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1280,800));
     await page.locator('.bookshelf-hero').waitFor();
     await expect(page.getByRole('button',{name:'删除作品',exact:true})).toBeDisabled();
     await snap('welcome');
     await checkDetailBack('detail');
-    const recent = ['白夜来信','雨巷初遇','海岸以北','山中旧事','长书名测试与窗口边界检查'.repeat(5)].map((title,i)=>({
-      title,id:String(i).padStart(32,'0'),filePath:path.join(work,i+'.inkscene'),progress:[42,18,67,100,0][i],
+    await seedLibrary(work,['白夜来信','雨巷初遇','海岸以北','山中旧事','长书名测试与窗口边界检查'.repeat(5)],(_book,i)=>({
+      progress:[42,18,67,100,0][i],
       chapter:['第十二章　未寄出的信','第三章　青石桥','第七章　灯塔','终章　归途',''][i],
       readingMode:['continuous','instant','production','text','instant'][i]
     }));
-    write('recent-projects.json',recent);
     await page.reload();
     await expect(page.locator('.shelf-entry')).toHaveCount(5);
     await page.locator('.poster-fav').first().click();
     await click('收藏');
     await expect(page.locator('.shelf-entry')).toHaveCount(1);
     await click('全部');
-    await page.locator('.wide-card').first().click();
-    await page.locator('.story-detail[open]').waitFor();
-    await page.keyboard.press('Escape');
+    await checkDetailBack('story',true);
     await click('网格');
     await expect(page.locator('.mode-grid .shelf-entry')).toHaveCount(5);
     await click('沉浸');
@@ -99,9 +97,12 @@ async function run() {
     await page.emulateMedia({reducedMotion:'reduce'});
     await click('我的书架');
     await snap('small');
-    await checkDetailBack('small-detail');
+    await checkDetailBack('small-story',true);
     await click('导入小说');
     await snap('small-import');
+    const draft = page.locator('.workspace-project-title');
+    await expect(draft).toHaveText('草稿未保存');
+    expect(await draft.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
     expect(errors).toEqual([]);
     console.log('PASS');
   } finally {await app.close()}

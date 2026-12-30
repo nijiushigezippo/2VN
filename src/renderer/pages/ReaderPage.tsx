@@ -39,6 +39,7 @@ function hasPortraitMontage(image: HTMLImageElement): boolean {
 }
 
 export function ReaderPage({
+  suspended,
   project,
   dialogue,
   onSetIdx,
@@ -53,6 +54,7 @@ export function ReaderPage({
   developerMode
 }: {
   project: Project;
+  suspended: boolean;
   dialogue: DialogueLine | null;
   onSetIdx: (n: number, start: number, finished: boolean, end: number) => void;
   fontSize: number;
@@ -80,7 +82,6 @@ export function ReaderPage({
   const readableIndex = readable.indexOf(idx);
   const previousParagraph = readable[readableIndex - 1];
   const nextParagraph = readable[readableIndex + 1];
-  const timerRef = useRef<number | null>(null);
   const segments = useMemo(() => paragraph ? readingSegments(project, paragraph,
     dialogue?.paragraphId === paragraph.id ? dialogue : undefined) : [],
     [project, paragraph, dialogue]);
@@ -122,25 +123,41 @@ export function ReaderPage({
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if ((event.target as HTMLElement)?.closest('input,textarea,select,button,[contenteditable="true"]')) return;
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') goPrev();
-      else if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === ' ') {
+      if (suspended || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey ||
+          event.altKey || event.shiftKey || document.querySelector('dialog[open]')) return;
+      if (showLog) {
+        if (event.key === 'Escape') { event.preventDefault(); setShowLog(false); }
+        return;
+      }
+      const target = event.target;
+      if (target instanceof Element && (target.closest('input,textarea,select,[contenteditable="true"]') ||
+          (target.closest('button') && (!target.closest('.reader-controls') || event.key === ' ')))) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        goPrev();
+      } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === ' ') {
         event.preventDefault();
         goNext();
-      } else if (event.key === 'Escape') setShowLog(false);
+      }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [goPrev, goNext]);
+  }, [goPrev, goNext, suspended, showLog]);
 
   useEffect(() => {
-    if (!autoPlay) {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      return;
-    }
-    timerRef.current = window.setTimeout(goNext, autoSpeed);
-    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [autoPlay, idx, autoSpeed, goNext]);
+    if (!autoPlay || suspended || showLog) return;
+    let timer:number;
+    const schedule=()=>{
+      window.clearTimeout(timer);
+      if (!document.hidden) timer=window.setTimeout(goNext,autoSpeed);
+    };
+    schedule();
+    document.addEventListener('visibilitychange',schedule);
+    return ()=>{
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange',schedule);
+    };
+  }, [autoPlay, suspended, showLog, idx, autoSpeed, goNext]);
 
   const progress = readingPercent(project);
   const isNarration = !segment || segment.type === 'narration';

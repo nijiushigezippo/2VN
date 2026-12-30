@@ -31,6 +31,7 @@
     "test:widescreen": "node scripts/test-widescreen.cjs",
     "test:reader-turns": "node scripts/test-widescreen.cjs --turns",
     "test:ui": "node scripts/test-ui-refresh.cjs",
+    "test:interactions": "node scripts/test-ui-interactions.cjs",
     "test:shelf": "node scripts/test-dynamic-shelf.cjs",
     "test:series": "node scripts/test-series-shelf.cjs",
     "test:shelf-delete": "node scripts/test-shelf-delete.cjs",
