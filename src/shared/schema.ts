@@ -853,23 +853,17 @@ export const ImageProviderConfigSchema = z.object({
 });
 export type ImageProviderConfig = z.infer<typeof ImageProviderConfigSchema>;
 
-/**
- * 默认阅读引擎。V0.2.0 起 Ren'Py 实时阅读器为默认；经典阅读器保留为
- * 兼容与故障降级方案。旧设置文件没有该字段时按 `live` 读取，不迁移文件。
- */
-export const ReadingEngineSchema = z.enum(['live', 'classic']);
-export type ReadingEngine = z.infer<typeof ReadingEngineSchema>;
+// Accept legacy preferences without invalidating the rest of the settings.
+export const ReadingEngineSchema = z.enum(['live', 'classic']).transform(() => 'live' as const);
 
 export const AppSettingsSchema = z.object({
   schemaVersion: z.literal(1),
-  /** 默认阅读引擎：live = Ren'Py 实时阅读，classic = 2VN 经典阅读器。 */
   readingEngine: ReadingEngineSchema.default('live'),
   separateReader: z.boolean().optional(),
   textProvider: TextProviderConfigSchema.default({}),
   imageProvider: ImageProviderConfigSchema.default({}),
   saveApiKeys: z.boolean().default(false),
   theme: z.enum(['dark', 'light']).default('dark'),
-  fontSize: z.number().int().min(12).max(32).default(16),
   autoSaveIntervalMs: z.number().int().positive().default(30000),
   /** Ren'Py 引擎设置：空字符串表示尚未配置，由主进程在开始任务时提示选择。 */
   renpy: z.object({

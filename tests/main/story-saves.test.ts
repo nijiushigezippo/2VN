@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { StorySaves } from '../../src/main/renpy/story-saves';
 import { createProject } from '../../src/shared/project-utils';
 import { readingPosition } from '../../src/shared/reading-progress';
-import { storyAt, storyConflict, storyVersion } from '../../src/shared/story-entry';
+import { displayedStoryPage, storyConflict, storyVersion } from '../../src/shared/story-entry';
 import { CharacterSchema } from '../../src/shared/schema';
 
 const archiver = require('archiver');
@@ -87,10 +87,11 @@ it('keeps old saves loadable, shields unseen thumbnails, and isolates bad archiv
 
 it('replays from the beginning without erasing the farthest point, unlocks or artwork',()=>{
   const completed = {...book,readingProgress:readingPosition(book,1,p.start,p.start,true,undefined,p.end)};
-  const replay = storyAt(completed,0,true);
+  const first = book.novel.paragraphs[0];
+  const replay = displayedStoryPage(completed,0,{kind:'load',sourceStart:first.start,sourceEnd:first.end});
   expect(replay.readingProgress.finished).toBeUndefined();
   expect(replay.readingProgress.furthestSourceStart).toBe(p.start);
-  expect(replay.readingProgress.readRanges).toEqual([[p.start,p.end]]);
+  expect(replay.readingProgress.readRanges).toEqual([[first.start,p.end]]);
   expect(replay.scenes).toBe(completed.scenes);
   expect(completed.readingProgress.finished).toBe(true);
 });

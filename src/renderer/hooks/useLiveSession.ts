@@ -1,11 +1,12 @@
-import type { SlotChoice } from '@shared/live-reader-api';
+import type { LiveReaderEvent, ReaderTarget, SlotChoice } from '@shared/live-reader-api';
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import type { Project } from '@shared/schema';
 import { spoilerEnabled } from '@shared/spoiler-protection';
-import { readingPosition, sameBook, samePosition } from '@shared/reading-progress';
+import { displayedStoryPage } from '@shared/story-entry';
+import { sameBook, samePosition } from '@shared/reading-progress';
 import { readReadingPlan } from '../reading';
 import type { PreparationUiState } from '../pages/ReadingSetupPage';
-import type { AssetPipelineState } from '../components/ReadingStatusPanel';
+import type { AssetPipelineState } from '../reading-tasks';
 import type { LiveReaderCommand } from '@shared/live-reader-api';
 import {
   buildLiveReaderStatus,
@@ -22,6 +23,9 @@ import {
 const IS_BROWSER = typeof window !== 'undefined' && !window.inkscene;
 function errorMessage(error: unknown) { return (error as Error)?.message || String(error); }
 
+interface LaunchOptions { load?: SlotChoice; target?: ReaderTarget; separate?: boolean; preview?: boolean }
+interface ReaderFailure { message: string; embedded: boolean; retry: LaunchOptions }
+
 interface SessionOptions {
   project: Project | null;
   projRef: MutableRefObject<Project | null>;
@@ -32,7 +36,7 @@ interface SessionOptions {
   setError(error: string): void;
   separateReader?: boolean;
   glass?: { blur: number; density: number; paused: boolean };
-  setPage(page: 'reader' | 'reading' | 'library'): void;
+  setPage(page: 'reading' | 'library'): void;
   commitProject(next: Project): void;
   persistentSnapshot(book: Project): Project;
   onProgress(): void;
@@ -51,6 +55,12 @@ export function useLiveSession(options: SessionOptions) {
   const livePendingProjectRef = useRef<string | null>(null);
   const liveLaunchingRef = useRef<{ projectId: string; task: Promise<boolean> } | null>(null);
   const [liveStopping, setLiveStopping] = useState(false);
+  const [readerFailure, setReaderFailure] = useState<ReaderFailure | null>(null);
+  const launchOptions = useRef<LaunchOptions>({});
+  // A fast SDK error can arrive over the event channel before the start
+  // request returns its session id. Replay only events for the accepted id.
+  const earlyEvents = useRef<LiveReaderEvent[]>([]);
+  const receiveEvent = useRef<(event: LiveReaderEvent) => void>(() => {});
   const liveLastProjectSignatureRef = useRef<string | null>(null);
   const liveLastStatusSignatureRef = useRef<string | null>(null);
   const liveUpdateChainRef = useRef<Promise<void>>(Promise.resolve());
@@ -125,6 +135,8 @@ export function useLiveSession(options: SessionOptions) {
 
   const stopLiveReader = useCallback(async (): Promise<void> => {
     const active = liveSessionRef.current;
+    setReaderFailure(null);
+    earlyEvents.current = [];
     setLiveSessionSafe(null);
     livePendingProjectRef.current = null;
     liveLastProjectSignatureRef.current = null;
@@ -150,17 +162,17 @@ export function useLiveSession(options: SessionOptions) {
     if (liveStopChainRef.current === next) setLiveStopping(false);
   }, [setLiveSessionSafe]);
 
-  const launchLiveReader = useCallback(async (snapshot: Project, load?: SlotChoice): Promise<boolean> => {
-    if (IS_BROWSER) {
-      setError('浏览器预览模式不支持 Ren\'Py 实时阅读器；可使用经典阅读器预览原文。');
+  const launchLiveReader = useCallback(async (snapshot: Project, request: LaunchOptions): Promise<boolean> => {
+    const separate = request.separate ?? callbacks.current.separateReader;
+    const fail = (message: string) => {
+      if (projRef.current && sameBook(projRef.current, snapshot))
+        setReaderFailure({message, embedded: !separate, retry: request});
       return false;
-    }
+    };
+    setReaderFailure(null);
+    if (IS_BROWSER) return fail('请在 2VN 桌面版中进入故事。浏览器仅支持编辑预览。');
     const api = liveReaderBridge();
-    if (!hasLiveReaderStart(api)) {
-      setError('Ren\'Py 实时阅读接口尚未就绪；本次会打开经典阅读器，原文与其他功能不受影响。');
-      setPage('reader');
-      return false;
-    }
+    if (!hasLiveReaderStart(api)) return fail('阅读接口尚未就绪，请重新启动 2VN。');
     try {
       // 等项目切换/结束产生的 stop 完成，避免旧会话仍占用端口/进程时启动新会话。
       await liveStopChainRef.current;
@@ -170,13 +182,11 @@ export function useLiveSession(options: SessionOptions) {
         await stopLiveReader();
       }
       if (!projRef.current || !sameBook(projRef.current, snapshot)) return false;
+      earlyEvents.current = [];
       livePendingProjectRef.current = snapshot.id;
       // 约定：立即返回 sessionId，实际窗口随后启动；同一项目重复调用由主进程聚焦现有会话。
-      const result = await api.liveReaderStart(callbacks.current.persistentSnapshot(snapshot), preferProject.current, !callbacks.current.separateReader, load);
-      if (!result.ok) {
-        setError(result.error || '无法启动 Ren\'Py 实时阅读器。');
-        return false;
-      }
+      const result = await api.liveReaderStart(callbacks.current.persistentSnapshot(snapshot), preferProject.current, !separate, request.load, request.target);
+      if (!result.ok) return fail(result.error || '无法启动 Ren’Py 阅读器。');
       if (!projRef.current || !sameBook(projRef.current, snapshot)) {
         // 启动期间项目已切换：不要把这个晚到会话挂到另一个项目。
         if (hasLiveReaderStop(api)) await api.liveReaderStop(result.data.sessionId).catch(() => undefined);
@@ -191,6 +201,7 @@ export function useLiveSession(options: SessionOptions) {
         return current.projectId === snapshot.id;
       }
 
+      if (!current) launchOptions.current = request;
       setLiveSessionSafe(current?.mounted ? {...returned,mounted:true} : returned);
       livePendingProjectRef.current = null;
       if (current?.sessionId !== returned.sessionId) liveLastProjectSignatureRef.current = currentLiveProjectSignature(snapshot);
@@ -198,21 +209,25 @@ export function useLiveSession(options: SessionOptions) {
       liveProgressSeenRef.current = null;
       // start 已经携带项目快照；初始更新只发送状态，避免重复发送整份项目。
       sendLiveUpdate(active?.projectId === snapshot.id);
-      setPage('reader');
-      return true;
+      setPage('reading');
+      const buffered = earlyEvents.current;
+      earlyEvents.current = [];
+      for (const event of buffered) {
+        if (event.sessionId === returned.sessionId) receiveEvent.current(event);
+      }
+      return !!liveSessionRef.current;
     } catch (exception) {
-      setError(errorMessage(exception));
-      return false;
+      return fail(errorMessage(exception));
     } finally {
       if (livePendingProjectRef.current === snapshot.id) livePendingProjectRef.current = null;
     }
   }, [currentLiveProjectSignature, sendLiveUpdate, setLiveSessionSafe, stopLiveReader]);
 
-  const startLiveReader = useCallback((snapshot: Project, load?: SlotChoice) => {
+  const startLiveReader = useCallback((snapshot: Project, request: LaunchOptions = {}) => {
     const pending = liveLaunchingRef.current;
     if (pending?.projectId === snapshot.id) return pending.task;
     // 快速连续切书时等待晚到的旧会话清理完成，只启动仍在前台的项目。
-    const task = (pending?.task ?? Promise.resolve()).then(() => launchLiveReader(snapshot, load)).finally(() => {
+    const task = (pending?.task ?? Promise.resolve()).then(() => launchLiveReader(snapshot, request)).finally(() => {
       if (liveLaunchingRef.current?.task === task) liveLaunchingRef.current = null;
     });
     liveLaunchingRef.current = { projectId: snapshot.id, task };
@@ -223,8 +238,12 @@ export function useLiveSession(options: SessionOptions) {
   useEffect(() => {
     const api = liveReaderBridge();
     if (!api || typeof api.onLiveReaderEvent !== 'function') return;
-    return api.onLiveReaderEvent(event => {
+    receiveEvent.current = event => {
       if (!event || typeof event !== 'object') return;
+      if (!liveSessionRef.current && livePendingProjectRef.current === event.projectId) {
+        earlyEvents.current.push(event);
+        return;
+      }
       const decision = decideLiveEvent({
         event,
         active: liveSessionRef.current,
@@ -266,11 +285,9 @@ export function useLiveSession(options: SessionOptions) {
         liveProgressSeenRef.current = { sessionId: event.sessionId, sequence: event.progress.sequence };
         const index = liveProgressParagraphIndex(current, event.progress);
         if (index === null) return;
-        callbacks.current.onProgress();
-        const { sourceStart, furthestSourceStart, finished } = event.progress;
-        const next = { ...current, readingProgress: readingPosition(current, index, sourceStart,
-          furthestSourceStart, finished, undefined, event.progress.sourceEnd, event.progress.displayed) };
-        if (event.progress.kind === 'load' && !finished) delete next.readingProgress.finished;
+        if (!launchOptions.current.preview) callbacks.current.onProgress();
+        const next = displayedStoryPage(current, index, event.progress);
+        launchOptions.current = {preview:launchOptions.current.preview, separate:launchOptions.current.separate};
         if (current.readingProgress.liveSourceStart === undefined || !samePosition(current,next)) commitProject(next);
         return;
       }
@@ -284,7 +301,7 @@ export function useLiveSession(options: SessionOptions) {
         liveLastStatusSignatureRef.current = null;
         if (wasActive) {
           setPage(embedded && !event.error ? 'library' : 'reading');
-          if (event.error) setError(`Ren'Py 实时阅读器已退出：${event.error}`);
+          if (event.error) setReaderFailure({message:event.error, embedded:!!embedded, retry:launchOptions.current});
         }
         return;
       }
@@ -292,7 +309,8 @@ export function useLiveSession(options: SessionOptions) {
       if (event.kind === 'command') {
         liveCommandRef.current(event.command);
       }
-    });
+    };
+    return api.onLiveReaderEvent(event => receiveEvent.current(event));
   }, [commitProject, sendLiveUpdate, setLiveSessionSafe]);
 
   // 素材落地后立即通知原生窗口。普通状态合并发送，单纯阅读推进不重发项目。
@@ -318,5 +336,10 @@ export function useLiveSession(options: SessionOptions) {
     sendLiveUpdate
   ]);
 
-  return { liveSession, liveSessionRef, liveStopping, liveCommandRef, sendLiveUpdate, stopLiveReader, startLiveReader };
+  function retryReader(separate = false) {
+    if (!readerFailure || !projRef.current) return;
+    void startLiveReader(projRef.current, { ...readerFailure.retry, ...(separate && {separate:true}) });
+  }
+
+  return { readerFailure, dismissReaderFailure: () => setReaderFailure(null), retryReader, liveSession, liveSessionRef, liveStopping, liveCommandRef, sendLiveUpdate, stopLiveReader, startLiveReader };
 }

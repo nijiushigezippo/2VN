@@ -44,6 +44,8 @@ export type LiveReaderEvent =
 export type StoryBook = Pick<Project, 'id' | 'instanceId' | 'novel' | 'readingProgress' | 'readingMode' | 'spoilerProtection'>;
 export type StorySlot = { slot: string; time: number };
 export type SlotCatalog = { ticket: string; slots: StorySlot[] };
+// A navigation request never replaces a stored bookmark before the first page is shown.
+export type ReaderTarget = { index: number; restart?: boolean };
 export type SlotChoice = { ticket: string; slot: string };
 export type SlotPreview = StorySlot & {
   preview?: string; hidden?: boolean; invalid?: boolean;
@@ -52,7 +54,7 @@ export type SlotPreview = StorySlot & {
 export interface LiveReaderApi {
   storySaves?(project: StoryBook): Promise<Result<SlotCatalog>>;
   storyPreviews?(ticket: string, slots: string[]): Promise<Result<SlotPreview[]>>;
-  liveReaderStart(project: Project, preferProject?: boolean, embed?: boolean, load?: SlotChoice): Promise<Result<{ sessionId: string; embedded?: boolean }>>;
+  liveReaderStart(project: Project, preferProject?: boolean, embed?: boolean, load?: SlotChoice, target?: ReaderTarget): Promise<Result<{ sessionId: string; embedded?: boolean }>>;
   liveReaderUpdate(sessionId: string, project: Project | null, status: LiveReaderStatus): Promise<Result<null>>;
   liveFullscreen?(id: string): Promise<Result<null>>;
   liveReaderStop(sessionId: string): Promise<Result<null>>;

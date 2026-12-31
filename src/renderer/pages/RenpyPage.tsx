@@ -358,7 +358,7 @@ export function RenpyPage({
                 data-testid="renpy-quick-preview-reader"
                 onClick={onOpenReader}
               >
-                快速预览（现有阅读器）
+                {isBrowser ? '预览原文片段' : '在 2VN 中试读'}
               </button>
               <button className="btn btn-ghost" onClick={onOpenSettings}>
                 引擎设置

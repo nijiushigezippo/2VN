@@ -94,13 +94,6 @@
 @media(max-width:970px){.bookshelf-page .volumes{grid-template-columns:repeat(2,minmax(0,1fr))}.bookshelf-section-head{gap:8px}.bookshelf-section-head h1 small,.workspace-toolbar .workspace-project,.workspace-toolbar .top-icon span,.shelf-mark small{display:none}.workspace-toolbar .btn{padding:6px}.workbench-shell .workspace-topbar{padding-left:14px}.workbench-shell .split-switch button{min-width:52px;padding:6px 9px}.workbench-shell .workbench-sidebar{width:143px}.workbench-shell .workspace-brand{padding-left:15px}.bookshelf-section-head .shelf-button{padding:9px 12px}}
 @media(prefers-reduced-motion:reduce){.workbench-shell *,.workbench-shell :before,.workbench-shell :after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
-/* Classics keeps the dark tinted text panels on top of its scenic art. */
-.workbench-shell .reader-stage{
- --ink-050:#f4f6f3;--ink-100:#e0e8e3;--ink-200:#d0dbd6;--ink-300:#c6d2d0;--ink-400:#adbbb6;
- --ink-500:#47605a;--ink-600:#304842;--teal-200:#bce8de;--teal-300:#a6dbcc;--teal-500:#85bdad;
- --gold-400:#e8cc97;--text-secondary:#dce6e1;--text-muted:#bccdc6;--foreground:#ffffff;color:#f2f4ef
-}
-.workbench-shell .reader-stage .btn{color:#183931;background:#ecf1ec}
 .workbench-shell :is(.asset-gallery article,.editor-caption,.editor-caption strong,.art-info .reading-edit-item,.art-dialog .reading-edit-item,.style-review>summary h2){color:var(--foreground)}
 .workbench-shell :is(.editor-progress,.editor-tools summary,.asset-gallery p,.reading-character-meta,.reading-edit-details summary,.reading-source-line,.art-state,.art-dialog summary,.art-info .reading-edit-details summary,.editor-empty,.series-manage p,.role-edit p,.role-edit small,.work-resume,.project-tools p,.diagnostic-tools p,.style-review>summary span,.settings-section>summary span,.project-tools>summary span){color:var(--text-muted)}
 .workbench-shell :is(.project-tools,.settings-page,.style-review,.optional-step,.chars-page,.scenes-page,.editor-tools) summary{color:var(--accent)}
@@ -125,7 +118,6 @@
 .workbench-shell .story-detail .detail-back{app-region:no-drag}
 .workbench-shell .story-detail:before{content:'';position:absolute;top:0;left:0;height:48px;width:100%;app-region:drag}
 .workbench-shell .story-detail.busy:before{height:100%;app-region:no-drag;content:'正在打开作品…'}
-.workbench-shell .reader-stage summary{color:var(--ink-200)}
 .workbench-shell .settings-page :is(input[type=checkbox],input[type=radio]){accent-color:var(--accent)}
 .workbench-shell .asset-gallery article .editor-caption strong{color:var(--foreground)}
 .workbench-shell .asset-gallery article p{color:var(--text-muted)}

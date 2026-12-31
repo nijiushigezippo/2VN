@@ -116,7 +116,7 @@ async function main() {
     assert.equal(await page.title(),'2VN');
     const settingsResult=await page.evaluate(()=>window.inkscene.getSettings());
     assert.equal(settingsResult.ok,true,settingsResult.error);
-    const initial={...settingsResult.data.settings,readingEngine:'classic'};
+    const initial={...settingsResult.data.settings,separateReader:true};
     const checks=[];
     for (const protocol of ['openai-chat','anthropic-messages']) {
       const settings={...initial,saveApiKeys:false,textProvider:{...initial.textProvider,protocol,baseUrl,model:'fixture-text',timeoutMs:5000,jsonMode:'none'},imageProvider:{...initial.imageProvider,enabled:true,baseUrl,model:'fixture-image',timeoutMs:5000}};
@@ -225,18 +225,19 @@ async function main() {
     checks.push('asset editor reaches inline style review without a mode switch');
     const controls=await page.getByRole('button').allTextContents();
     fs.writeFileSync(path.join(output,'buttons.json'),JSON.stringify(controls,null,2),'utf8');
-    for(const [name,pattern] of [['reader',/沉浸式阅读/],['settings',/设置$/]]) {
-      const button=page.getByRole('button',{name:pattern}).first();
-      if(await button.count()) {await button.click();await page.waitForTimeout(150);if(name==='reader'){for(let i=0;i<3;i++)await page.getByRole('button',{name:/下一段/}).click();}await page.screenshot({path:path.join(output,name+'.png')});checks.push(name+' page opened');}
-    }
-    await page.getByRole('button',{name:'保存',exact:true}).click();await page.waitForTimeout(150);
-    assert.equal(JSON.parse(fs.readFileSync(uiFile,'utf8')).readingProgress.paragraphIdx,3);
+    const readPage=require('./ui-test-reader.cjs');
+    const firstPage=await readPage(page,page.getByRole('button',{name:'沉浸式阅读',exact:true}));
+    await nav('设置');
+    await page.screenshot({path:path.join(output,'settings.png')});
+    await page.getByRole('button',{name:'保存',exact:true}).click();
+    await page.waitForTimeout(350);
+    assert.equal(JSON.parse(fs.readFileSync(uiFile,'utf8')).readingProgress.paragraphIdx,firstPage.paragraphIndex);
     await electron.evaluate(({dialog},destination)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[destination]});},uiFile);
-    await page.getByRole('button',{name:'打开',exact:true}).click();await page.waitForTimeout(150);
-    await page.getByRole('button',{name:/沉浸式阅读/}).click();
-    assert.match(await page.locator('.para-source').innerText(),/4\s*\/\s*32/);
-    await page.screenshot({path:path.join(output,'reader-restored.png')});
-    checks.push('reader progress restored after UI save and UI reopen');
+    await page.getByRole('button',{name:'打开',exact:true}).click();
+    await page.locator('.editor-header').waitFor();
+    const restoredPage=await readPage(page,page.getByRole('button',{name:'沉浸式阅读',exact:true}));
+    assert.equal(restoredPage.sourceStart,firstPage.sourceStart);
+    checks.push('native page restored after UI save and UI reopen');
     await visitAsset('scenes');
     const backgroundEditor = page.locator('.prompt-textarea');
     await backgroundEditor.fill('雪后的女生宿舍楼，砖墙下有一位女人。');
@@ -417,9 +418,8 @@ async function main() {
     assert.ok(await page.getByRole('button',{name:'确认并开始阅读',exact:true}).isEnabled());
     assert.equal(requests.length,beforeRepair);
     checks.push('editing the one-paragraph portrait locally remains eligible for reader confirmation');
-    await page.getByRole('button',{name:'确认并开始阅读',exact:true}).click();
-    await page.locator('.reader-page').waitFor({timeout:10000});
-    assert.match(await page.locator('.reader-page').innerText(), /雨点沿灰砖滑落/);
+    const approvedPage=await readPage(page,page.getByRole('button',{name:'确认并开始阅读',exact:true}));
+    assert.equal(approvedPage.paragraphIndex,0);
     checks.push('approved layered preparation enters the reader with the original text');
     const encrypted=await page.evaluate(settings=>window.inkscene.saveSettings({...settings,saveApiKeys:true},{text:'fixture-encrypted-secret',image:'fixture-encrypted-image'}),initial);
     assert.equal(encrypted.ok,true,encrypted.error);

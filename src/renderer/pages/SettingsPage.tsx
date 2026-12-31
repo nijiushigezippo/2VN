@@ -34,7 +34,7 @@ const sections = [
   ['Ren’Py',MonitorPlay],['通用',SlidersHorizontal],['开发者工具',Braces]
 ] as const;
 
-export type SettingsTarget = {section:'text'|'image'};
+export type SettingsTarget = {section:'text'|'image'|'renpy'};
 function SettingsNavigation({target}:{target?:SettingsTarget}){
   const bar=useRef<HTMLDivElement>(null);
   const requested=useRef<number>();
@@ -52,7 +52,7 @@ function SettingsNavigation({target}:{target?:SettingsTarget}){
     });
   }
   useEffect(()=>{
-    if(target) jump(target.section==='image' ? 1 : 0);
+    if(target) jump({text:0,image:1,renpy:4}[target.section]);
   },[target]);
   useEffect(()=>{
     const main=bar.current?.closest('main');
@@ -97,7 +97,7 @@ export type KeyDraft = {text?: string | null; image?: string | null};
 export function SettingsPage({
   keyDraft, setKeyDraft, target, editingOnly,
   appearance,
-  project, sceneRevisits, onOpenQuality, shotDiagnostics, onShotDiagnostics, planApproved, onPause, onAutoContinue,
+  project, sceneRevisits, onOpenQuality, planApproved, onPause, onAutoContinue,
   settings,
   keyStatus,
   onSave,
@@ -114,8 +114,6 @@ export function SettingsPage({
   project: Project | null;
   sceneRevisits: number;
   onOpenQuality: () => void;
-  shotDiagnostics: boolean;
-  onShotDiagnostics: (enabled: boolean) => void;
   planApproved: boolean;
   onPause: (paused: boolean) => void;
   onAutoContinue: (enabled: boolean) => void;
@@ -1025,49 +1023,14 @@ export function SettingsPage({
               '已允许自动生成，将按阅读计划执行。'}</p>
             <p className="form-hint">操作立即应用于当前项目。后台请求可能产生模型费用，请用顶部「保存」保留项目偏好。</p>
           </div>}
-          <h3>默认阅读引擎</h3>
-          <p className="muted" style={{ marginBottom: 14 }}>
-            决定「开始阅读」「确认并开始阅读」和「只阅读原文」默认打开的引擎。
-            Windows 默认在 2VN 内阅读。可在下方切换为独立窗口。
-          </p>
-          <div className="form-grid">
-            <div className="form-item full">
-              <label className="checkbox-inline">
-                <input
-                  type="radio"
-                  name="readingEngine"
-                  data-testid="reader-engine-live"
-                  checked={settings.readingEngine === 'live'}
-                  onChange={() => update({ readingEngine: 'live' })}
-                />
-                Ren'Py 实时阅读器（默认）
-              </label>
-              <p className="form-hint">
-                由 2VN 启动 Ren'Py，完整原文立即可读。后台生成的场景与基准立绘会在阅读过程中逐步生效。
-                关闭 2VN 也会结束内嵌阅读。
-              </p>
-              {settings.readingEngine === 'live' && <label className="checkbox-inline">
-                <input type="checkbox" checked={!!settings.separateReader} onChange={e=>update({separateReader:e.target.checked})}/>
-                使用独立窗口（兼容模式，保存后下次阅读生效）
-              </label>}
-            </div>
-            <div className="form-item full">
-              <label className="checkbox-inline">
-                <input
-                  type="radio"
-                  name="readingEngine"
-                  data-testid="reader-engine-classic"
-                  checked={settings.readingEngine === 'classic'}
-                  onChange={() => update({ readingEngine: 'classic' })}
-                />
-                2VN 经典阅读器（备用）
-              </label>
-              <p className="form-hint">
-                在 2VN 主窗口内阅读，也用于快速预览。
-                点击底部「保存设置」后持久化。
-              </p>
-            </div>
-          </div>
+          <h3>阅读窗口</h3>
+          <label className="checkbox-inline">
+            <input type="checkbox" data-testid="reader-separate" checked={!!settings.separateReader}
+              onChange={e=>update({separateReader:e.target.checked})}/>
+            使用独立窗口（兼容模式）
+          </label>
+          <p className="form-hint">默认在 2VN 内阅读。遇到黑屏或窗口嵌入失败时可开启此选项，保存后下次阅读生效。</p>
+          <p className="form-hint">阅读时打开「阅读显示」即可调整文字大小和排版。</p>
         </div>
 
         <details className="settings-section" data-testid="renpy-settings-section">
@@ -1227,20 +1190,12 @@ export function SettingsPage({
                 onChange={event => update({ saveApiKeys: event.target.checked })} />
               <p className="form-hint">关闭时密钥仅保留在当前会话，退出后清除。</p>
             </div>
-            <div className="form-item">
-              <label htmlFor="classic-font-size">经典阅读器字号 ({settings.fontSize}px)</label>
-              <p className="form-hint">Ren’Py 实时阅读器请在阅读窗口内调整「文字大小」。</p>
-              <input id="classic-font-size" type="range" min={12} max={32} value={settings.fontSize}
-                onChange={event => update({ fontSize: parseInt(event.target.value) })} />
-            </div>
           </div>
         </div>
         <details className="settings-section developer-tools" onToggle={e => setToolsOpen(e.currentTarget.open)}>
           <summary>开发者工具<span>质量评测、调用记录与画面诊断</span></summary>
           <div className="tool-buttons">
             <button className="btn" disabled={busy || !window.inkscene} onClick={onOpenQuality}>生成质量评测</button>
-            <label><input type="checkbox" checked={shotDiagnostics} onChange={e => onShotDiagnostics(e.target.checked)}/>
-              在经典阅读器显示镜头调度诊断（本次启动）</label>
           </div>
           {toolsOpen && project ? <ProjectDiagnostics project={project} sceneRevisits={sceneRevisits} />
             : <p className="muted">打开项目后可查看模型与图片请求记录。</p>}
@@ -1248,7 +1203,7 @@ export function SettingsPage({
       </div>
 
       <div className="settings-footer">
-        <p className="muted" role="status">{savedNotice || (clearText || clearImage ? '保存后将清除所选密钥。' : textKey || imageKey ? '密钥待更新，请保存设置。' : '模型配置和阅读引擎在保存后生效。')}</p>
+        <p className="muted" role="status">{savedNotice || (clearText || clearImage ? '保存后将清除所选密钥。' : textKey || imageKey ? '密钥待更新，请保存设置。' : '模型配置和阅读偏好在保存后生效。')}</p>
         <button className="btn btn-accent btn-lg" onClick={handleSave} disabled={busy}><Save size={16}/>保存设置</button>
       </div>
     </div>

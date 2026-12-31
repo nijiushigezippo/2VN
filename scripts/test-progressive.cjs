@@ -40,7 +40,7 @@ async function main() {
   const profile = await fs.mkdtemp(path.join(task, 'progressive-'));
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const baseUrl = 'http://127.0.0.1:' + server.address().port + '/v1';
-  await fs.writeFile(path.join(profile, 'settings.json'), JSON.stringify({ schemaVersion: 1, readingEngine: live ? 'live' : 'classic',
+  await fs.writeFile(path.join(profile, 'settings.json'), JSON.stringify({ schemaVersion: 1, separateReader: !live,
     textProvider: { protocol: 'anthropic-messages', model: 'fixture', baseUrl, thinkingMode: 'disabled', maxTokens: 16384 },
     imageProvider: { enabled: ['automatic', 'continuous'].includes(process.env.INKSCENE_TEST_MODE), baseUrl, model: 'fixture' } }));
   const exe = process.argv[2];
@@ -142,15 +142,14 @@ async function main() {
     }
     if (mode !== 'instant') {
       if (mode === 'continuous') {
-        await button('确认并开始阅读').click();
-        await page.locator('.reader-page').waitFor();
+        await require('./ui-test-reader.cjs')(page, button('确认并开始阅读'));
         await page.locator('nav').getByRole('button',{name:'作品编辑'}).click();
       } else if (mode === 'automatic') {
         await page.getByText('当前合格画面已准备完成').waitFor({timeout:45000});
       } else {
         await page.getByTestId('production-count').waitFor({timeout:45000});
         await button('确认制作计划').click();
-        assert.equal(await page.locator('.reader-page').count(),0);
+        assert.equal(await page.locator('.story-stage,.live-reader-panel').count(),0);
       }
       await page.getByText('912 / 912 段',{exact:true}).waitFor({timeout:45000});
       await button('保存').click();
@@ -205,8 +204,8 @@ async function main() {
     }
     await page.getByText(/已核对 1\/7 个窗口/).waitFor();
     assert.equal(sent.length, 7);
-    await button('确认并开始阅读').click();
     if (live) {
+      await button('确认并开始阅读').click();
       await page.locator('.story-stage.mounted').waitFor({timeout:45000});
       const runtime = path.join(profile, 'runtime-reader');
       const read = name => fs.readFile(name, 'utf8').then(JSON.parse).catch(() => null);
@@ -227,15 +226,14 @@ async function main() {
       console.log(JSON.stringify({ ok: true, native: true, openingRequests: 7, verified: 2, profile }));
       return;
     }
-    await page.locator('.reader-page').waitFor();
-    await page.locator('.reader-status-progress').waitFor();
+    await require('./ui-test-reader.cjs')(page, button('确认并开始阅读'));
     await button('暂停自动生成').click();
     await button('继续自动生成').waitFor();
     const paused = sent.length;
     await page.waitForTimeout(1400);
     assert.equal(sent.length, paused);
     await button('继续自动生成').click();
-    await page.locator('.reader-status-panel').getByText(/已准备.*201/).waitFor();
+    await page.locator('.editor-progress').getByText(/201 \/ 912/).first().waitFor({timeout:35000});
     await page.waitForTimeout(350);
     assert.ok(sent.length <= 14, 'do not request the third window while on the opening paragraph');
     assert.ok(sent.every(request => request.thinking === 'disabled'));
@@ -243,7 +241,7 @@ async function main() {
     await button('保存').click();
     await page.waitForFunction(() => !document.querySelector('.dirty-dot'));
     await button('打开').click();
-    await page.locator('.reader-status-panel').getByText(/已准备.*201/).waitFor();
+    await page.locator('.editor-progress').getByText(/201 \/ 912/).first().waitFor({timeout:35000});
     const result = await page.evaluate(() => window.inkscene.openProject());
     assert.equal(result.ok, true, result.error);
     const project = result.data.project;

@@ -17,7 +17,7 @@ import type {
 import type { OptimizePortraitResult, PortraitCutoutTarget } from '../shared/portrait-cutout';
 import { ANALYSIS_PIPELINE_STAGES } from '../shared/constants';
 import { QUALITY_CHANNELS } from '../shared/quality-evaluation';
-import { LIVE_READER_CHANNELS, type StoryBook, type SlotChoice, type LiveReaderEvent, type LiveReaderStatus } from '../shared/live-reader-api';
+import { LIVE_READER_CHANNELS, type StoryBook, type SlotChoice, type ReaderTarget, type LiveReaderEvent, type LiveReaderStatus } from '../shared/live-reader-api';
 import {
   RENPY_CHANNELS,
   type RenpyAction,
@@ -70,8 +70,8 @@ const api: InkSceneAPI = {
   getImageDiagnostics: (projectId: string) => invoke('getImageDiagnostics', projectId),
   storySaves: (project: StoryBook) => invoke(LIVE_READER_CHANNELS.saves, project),
   storyPreviews: (ticket:string, slots:string[]) => invoke(LIVE_READER_CHANNELS.previews, ticket, slots),
-  liveReaderStart: (project: Project, preferProject?: boolean, embed?: boolean, load?: SlotChoice) =>
-    invoke(LIVE_READER_CHANNELS.start, project, preferProject, embed, load),
+  liveReaderStart: (project: Project, preferProject?: boolean, embed?: boolean, load?: SlotChoice, target?: ReaderTarget) =>
+    invoke(LIVE_READER_CHANNELS.start, project, preferProject, embed, load, target),
   liveFullscreen: (id: string) => invoke(LIVE_READER_CHANNELS.fullscreen, id),
   liveReaderUpdate: (sessionId: string, project: Project | null, status: LiveReaderStatus) =>
     invoke(LIVE_READER_CHANNELS.update, sessionId, project, status),

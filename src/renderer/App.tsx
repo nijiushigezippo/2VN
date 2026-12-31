@@ -14,10 +14,10 @@ import { recoverPortraitDrafts } from '@shared/portrait-repair';
 import { useBackgroundTasks } from './hooks/useBackgroundTasks';
 import { useBookshelf } from './hooks/useBookshelf';
 import { useLiveSession } from './hooks/useLiveSession';
-import { storyAt } from '@shared/story-entry';
+import type { ReaderTarget } from '@shared/live-reader-api';
 import { useProjectOpen } from './hooks/useProjectOpen';
 import { spoilerEnabled } from '@shared/spoiler-protection';
-import { projectInstance, readingPosition, samePosition } from '@shared/reading-progress';
+import { projectInstance } from '@shared/reading-progress';
 import { Activity, Search, Settings2, FilePlus2, FolderOpen, Save, CopyPlus, Check } from 'lucide-react';
 import { useShelfLook } from './components/ShelfControls';
 import { Brand } from './components/Brand';
@@ -100,7 +100,7 @@ import {
 } from './reading';
 import { CharacterStudioPage } from './pages/CharacterStudioPage';
 import { ScenesPage } from './pages/ScenesPage';
-import { ReaderPage } from './pages/ReaderPage';
+import { SourceExcerpt } from './components/SourceExcerpt';
 import { SettingsPage, type KeyDraft, type SettingsTarget } from './pages/SettingsPage';
 import { RenpyPage } from './pages/RenpyPage';
 import { ReadingSetupPage } from './pages/ReadingSetupPage';
@@ -118,18 +118,18 @@ import { WorkspaceIcon, type WorkspaceIconName } from './components/WorkspaceIco
 import { mergeSelectedCharacters, type MergeChoice } from '@shared/character-identity';
 import { adoptArt, artRecord, prepareArt, restoreArt, saveArtDraft } from '@shared/art-workbench';
 import type { ArtActions } from './components/ArtCard';
-import { ReadingStatusPanel } from './components/ReadingStatusPanel';
+import { ArtDialog } from './components/ArtCard';
 import { inferTargetKind, type AssetKindName } from './visual-helpers';
 import type { PortraitCutoutTarget } from '@shared/portrait-cutout';
-import { liveCommandPlanAction, liveReaderAvailable, readerEngineOf, resolveReaderEntry } from './live-reader';
+import { liveCommandPlanAction } from './live-reader';
 
 const IS_BROWSER = typeof window !== 'undefined' && !window.inkscene;
 
-type PageKey = 'library' | 'novel-import' | 'reading' | 'characters' | 'scenes' | 'reader' | 'renpy' | 'settings' | 'quality' | 'world';
+type PageKey = 'library' | 'novel-import' | 'reading' | 'characters' | 'scenes' | 'renpy' | 'settings' | 'quality' | 'world';
 
 const PAGE_LABELS: Record<PageKey, string> = {
   library: '我的书架', 'novel-import': '导入小说', reading: '作品编辑',
-  characters: '角色视觉设计', scenes: '场景 / 分镜', reader: '沉浸式阅读',
+  characters: '角色视觉设计', scenes: '场景 / 分镜',
   renpy: "Ren’Py 工作区", settings: '设置', quality: '生成质量评测', world: '全书设定库'
 };
 
@@ -160,7 +160,7 @@ function App() {
   const [project, setProject] = useState<Project | null>(null);
   const [filePath, setFilePath] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [shotDiagnostics, setShotDiagnostics] = useState(false);
+  const [excerpt, setExcerpt] = useState<number>();
   const [editorId, setEditorId] = useState<string>();
 
   const [focusStyle, setFocusStyle] = useState(false);
@@ -188,7 +188,7 @@ function App() {
     assetRunTokenRef, assetRunningRef, assetKickAgainRef, failedKeysRef, priorityKeys, redrawTasksRef,
     attemptsRef, autoPrepIdxRef, editOnlyRef, prevApprovedRef, kickSchedulerRef
   } = useBackgroundTasks(setBusyLabel);
-  const [portraitOptimization, setPortraitOptimization] = useState<{ running: boolean; error: string | null }>({
+  const [portraitOptimization, setPortraitOptimization] = useState<{ characterId?:string; running: boolean; error: string | null }>({
     running: false,
     error: null
   });
@@ -226,14 +226,14 @@ function App() {
 
   useEffect(() => {
     const prevent = (event: BeforeUnloadEvent) => {
-      if ((dirty && project) || hasDraft || pendingKeys) {
+      if ((dirtyRef.current && projRef.current) || pendingBookmark.current || hasDraft || pendingKeys) {
         event.preventDefault();
         event.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', prevent);
     return () => window.removeEventListener('beforeunload', prevent);
-  }, [dirty, project, hasDraft, pendingKeys]);
+  }, [hasDraft, pendingKeys]);
 
   useEffect(() => {
     if (IS_BROWSER) return;
@@ -251,9 +251,11 @@ function App() {
   const { orphanReader, unlinked, snapshots, setSnapshots, recentProjects, refreshBookshelf, checkpoint, shelfLoaded, favorites, toggleFavorite } = useBookshelf(setError);
   useEffect(() => { setConnectionChecks({}); }, [settings]);
 
-  // Suppress a switch warning only when the sole change is a bookmark that
-  // reached this copy's shelf record. Keep normal Save and unsaved edit guards.
-  const bookmarkOnly = useRef<{ position: Project['readingProgress']; saved: Promise<boolean> }>();
+  // A persisted local bookmark is independent from unsaved artwork and edits.
+  const pendingBookmark = useRef<Promise<void>>();
+  const flushBookmarks = async () => {
+    while (pendingBookmark.current) await pendingBookmark.current;
+  };
   const markDirty = useCallback(() => { dirtyRef.current = true; setDirty(true); }, []);
 
   // Persist in-flight jobs as paused. Restoring a checkpoint must never
@@ -273,28 +275,32 @@ function App() {
     if (before?.spoilerProtection !== next.spoilerProtection || before?.series !== next.series || before?.readingPlan !== next.readingPlan || before.repairJob !== next.repairJob || before.continuousArt !== next.continuousArt || before.characters !== next.characters ||
         before.scenes !== next.scenes || before.storyState !== next.storyState || before.visualStyle !== next.visualStyle)
       void checkpoint(persistentSnapshot(stamped));
-    const previousBookmark = bookmarkOnly.current;
-    bookmarkOnly.current = undefined;
-    if (before?.readingProgress !== next.readingProgress && next.readingProgress.liveSourceStart !== undefined && !IS_BROWSER) {
-      const saved = window.inkscene.rememberPosition(projectInstance(stamped), stamped.readingProgress, summarizeBook(stamped))
-        .then(result => {
-          if (!result.ok) setError('记录阅读进度失败，请手动保存。');
-          return result.ok && result.data;
-        })
-        .catch(() => { setError('记录阅读进度失败，请手动保存。'); return false; });
-      if (before && (!dirtyRef.current || previousBookmark?.position === before.readingProgress) &&
-          (Object.keys({...before, ...stamped}) as (keyof Project)[]).every(key =>
-            key === 'readingProgress' || key === 'updatedAt' || before[key] === stamped[key])) {
-        bookmarkOnly.current = { position: stamped.readingProgress, saved };
-      }
-    }
+    const changedPosition = before && before.readingProgress !== stamped.readingProgress;
+    const positionOnly = changedPosition && !IS_BROWSER && stamped.readingProgress.liveSourceStart !== undefined &&
+      (Object.keys({...before, ...stamped}) as (keyof Project)[]).every(key =>
+        key === 'readingProgress' || key === 'updatedAt' || before[key] === stamped[key]);
     projRef.current = stamped;
     setProject(stamped);
-    markDirty();
-  }, [markDirty, checkpoint, persistentSnapshot]);
+    if (!positionOnly || (!filePath && !isDemoProject(stamped))) markDirty();
+    if (filePath && changedPosition && stamped.readingProgress.liveSourceStart !== undefined && !IS_BROWSER) {
+      const write = window.inkscene.rememberPosition(projectInstance(stamped), stamped.readingProgress, summarizeBook(stamped))
+        .then(result => result.ok && result.data)
+        .catch(() => false)
+        .then(saved => {
+          if (pendingBookmark.current !== write) return;
+          pendingBookmark.current = undefined;
+          if (!saved) {
+            markDirty();
+            setError('记录阅读进度失败，请手动保存。');
+          }
+        });
+      pendingBookmark.current = write;
+    }
+  }, [markDirty, checkpoint, persistentSnapshot, filePath]);
 
   const replaceProject = useCallback((input: Project, nextDirty: boolean) => {
-    bookmarkOnly.current = undefined;
+    pendingBookmark.current = undefined;
+    setExcerpt(undefined);
     const next = recoverPortraitDrafts(input);
     if (!IS_BROWSER && window.inkscene.retainMedia) {
       const urls = new Set<string>();
@@ -318,7 +324,8 @@ function App() {
     revisionRef.current += 1;
     projRef.current = next;
     setProject(next);
-    setDirty(nextDirty || next !== input);
+    dirtyRef.current = nextDirty || next !== input;
+    setDirty(dirtyRef.current);
   }, []);
 
   const markRead = useCallback((basis: NonNullable<QualityObservations['firstReadableBasis']>) => {
@@ -327,14 +334,6 @@ function App() {
     open.observations.firstReadableMs = Math.max(0, Date.now() - open.openedAt);
     open.observations.firstReadableBasis = basis;
   }, []);
-  const markClassicText = useCallback(() => markRead('classic-text'), [markRead]);
-  const markClassicBackground = useCallback(() => {
-    const open = qualitySession.current;
-    if (!open || open.observations.firstBackgroundMs !== undefined) return;
-    open.observations.firstBackgroundMs = Math.max(0, Date.now() - open.openedAt);
-    open.observations.firstBackgroundBasis = 'classic-image-load';
-  }, []);
-
   function observeGenerated(projectId: string, data: ImageGenerateResult, adopted: boolean, reason: string | null) {
     const open = qualitySession.current;
     if (!open || open.projectId !== projectId) return;
@@ -376,6 +375,7 @@ function App() {
 
   const guardReplace = useCallback(async (): Promise<boolean> => {
     if (busyRef.current) return false;
+    await flushBookmarks();
     if (!dirtyRef.current || !projRef.current) return true;
     const ok = window.confirm('当前项目有未保存的更改，确定要丢弃吗？');
     return ok;
@@ -444,30 +444,24 @@ function App() {
 
 
   // ---- live reader bridge wiring ----
-  const { liveSession, liveSessionRef, liveStopping, liveCommandRef, sendLiveUpdate, stopLiveReader, startLiveReader } =
+  const { readerFailure, dismissReaderFailure, retryReader, liveSession, liveSessionRef, liveStopping, liveCommandRef, sendLiveUpdate, stopLiveReader, startLiveReader } =
     useLiveSession({ glass: appearance.look, separateReader:settings?.separateReader, project, persistentSnapshot, projRef, preferProject, assetState, preparation, taskStatus, setError, setPage, commitProject,
       onProgress: () => {
         markRead('native-progress');
+        if (!batchRef.current && projRef.current?.readingMode !== 'production') editOnlyRef.current = false;
         queueMicrotask(() => { triggerAutoPreparation(); kickSchedulerRef.current(); });
       } });
 
-  const openReaderRoute = useCallback(() => {
-    if (editOnlyRef.current && projRef.current?.readingMode !== 'production') {
-      editOnlyRef.current = false;
-      queueMicrotask(() => { triggerAutoPreparation(); kickSchedulerRef.current(); });
-    }
+  const enterReader = useCallback((target?: ReaderTarget) => {
     const snapshot = projRef.current;
     if (!snapshot) return;
-    const engine = readerEngineOf(settingsRef.current);
-    if (resolveReaderEntry(engine, liveReaderAvailable()) === 'classic') {
-      if (engine === 'live') {
-        setError('Ren\'Py 实时阅读接口尚未就绪；已打开经典阅读器。');
-      }
-      setPage('reader');
+    if (IS_BROWSER) {
+      setExcerpt(target?.index ?? snapshot.readingProgress.paragraphIdx);
       return;
     }
-    return startLiveReader(snapshot);
+    return startLiveReader(snapshot, {target});
   }, [startLiveReader]);
+  const openReaderRoute = () => enterReader();
 
   const focusLiveReader = useCallback(() => {
     const snapshot = projRef.current;
@@ -492,6 +486,8 @@ function App() {
     setProject(null);
     projRef.current = null;
     setFilePath(null);
+    pendingBookmark.current = undefined;
+    setExcerpt(undefined);
     setDirty(false);
   }
 
@@ -512,9 +508,8 @@ function App() {
       const book = projRef.current;
       if (!action || !book || projectInstance(current) !== projectInstance(book) || current.novel.fullText !== book.novel.fullText) return;
       preferProject.current = true;
-      if (action.kind === 'start') commitProject(storyAt(book, 0, true));
-      if (action.kind === 'load') await startLiveReader(book, action.choice);
-      else await openReaderRoute();
+      if (action.kind === 'load') await startLiveReader(book, {load:action.choice});
+      else await enterReader(action.kind === 'start' ? {index:0, restart:true} : undefined);
     } finally {
       dismissStory();
     }
@@ -528,12 +523,10 @@ function App() {
     // File I/O does not need the AI request lock. Keep the active book running
     // until a valid replacement has been explicitly accepted.
     const result = await runBusy('打开项目', () => openFile(recentId, async () => {
-      const pending = bookmarkOnly.current;
-      if (filePath && pending && await pending.saved && pending === bookmarkOnly.current &&
-          pending.position === projRef.current?.readingProgress) return null;
+      await flushBookmarks();
       const active = projRef.current;
       return dirtyRef.current && active ? active.novel.title || active.name || '未命名作品' : null;
-    }, destination,
+    }, () => handleSave(false, true), destination,
       recentId && !edit && !destination ? (recentProjects.find(b => b.id === recentId)?.recoveryKey || recentId) : undefined), false);
     if (result?.ok && result.data) {
       prepareForProjectSwitch();
@@ -542,7 +535,6 @@ function App() {
       replaceProject(next, result.data.recovered);
       setFilePath(result.data.filePath);
       void refreshBookshelf();
-      const engine = readerEngineOf(settingsRef.current);
       if (seriesTab) {
         // The shelf dialog uses the same file switch and unsaved-work protection
         // as the editor. Opening it must not start reading or queue generation.
@@ -552,15 +544,15 @@ function App() {
         editOnlyRef.current = true;
         navigateWorkspace('reading');
       } else if (recentId) {
-
+        // Wait for the first displayed page before resuming automatic work.
+        editOnlyRef.current = true;
         try {
-          if (!result.data.load && resolveReaderEntry(engine, liveReaderAvailable()) === 'classic') setPage('reader');
-          else await startLiveReader(projRef.current ?? next, result.data.load);
+          await startLiveReader(projRef.current ?? next, {load:result.data.load, target:result.data.target});
         } finally {
           dismissStory();
         }
       } else {
-        setPage(safeHasApprovedReadingPlan(next) && engine === 'classic' ? 'reader' : 'reading');
+        setPage('reading');
       }
     }
   };
@@ -577,8 +569,7 @@ function App() {
   function jumpToChapter(index:number) {
     if (!projRef.current || liveSession) return;
     preferProject.current = true;
-    commitProject(storyAt(projRef.current, index));
-    openReaderRoute();
+    void enterReader({index});
   }
 
   async function removeFromShelf(id: string, trashKey?: string) {
@@ -600,15 +591,17 @@ function App() {
     return true;
   }
 
-  const handleSave = async (saveAs = false) => {
-    if (!project || page === 'novel-import') return;
+  const handleSave = async (saveAs = false, duringOpen = false): Promise<boolean> => {
+    if (!projRef.current || (!duringOpen && page === 'novel-import')) return false;
     if (IS_BROWSER) {
-      setError('浏览器预览模式不支持保存项目文件。可导出 JSON 备份。');
-      return;
+      setError('浏览器预览模式不支持保存项目文件。');
+      return false;
     }
     const snapshot = projRef.current;
-    if (!snapshot) return;
-    const result = await runBusy('保存项目', () => window.inkscene.saveProject(persistentSnapshot(snapshot), saveAs), false);
+    const save = () => window.inkscene.saveProject(persistentSnapshot(snapshot), saveAs);
+    // During a staged open the old writable path is still bound and the UI is already busy.
+    const result = duringOpen ? await save() : await runBusy('保存项目', save, false);
+    if (duringOpen && result && !result.ok) setError(result.error);
     if (result?.ok && result.data && projRef.current?.id === snapshot.id) {
       setFilePath(result.data.filePath);
       const unchanged = projRef.current === snapshot;
@@ -618,7 +611,11 @@ function App() {
         setProject(copy);
         void checkpoint(persistentSnapshot(copy));
       }
-      if (unchanged) setDirty(false);
+      if (unchanged) {
+        pendingBookmark.current = undefined;
+        dirtyRef.current = false;
+        setDirty(false);
+      }
       setNotice({text:unchanged ? '已保存《' + snapshot.name + '》' : '已保存，后续更改仍需保存'});
       await refreshBookshelf(filePath ? undefined : {draftKey:projectInstance(snapshot), filePath:result.data.filePath});
       return unchanged;
@@ -844,7 +841,6 @@ function App() {
         commitProject(next);
         setPreparation(previous => ({ ...previous, running: false, requestId: null,
           error: problem ? problem.reason : result.data.interrupted ? '已停止准备并保留完成的窗口，可继续补齐导入全文。' : null }));
-        if (options.automatic && !step) setPage(previous => previous === 'reader' ? 'reading' : previous);
         queueMicrotask(() => kickSchedulerRef.current());
       } catch (exception) {
         if (options.automatic) prepAutoBlockedRef.current = true;
@@ -1485,13 +1481,7 @@ function App() {
         return;
       }
       setPreparation(previous => ({ ...previous, error: null }));
-      const engine = readerEngineOf(settingsRef.current);
-      if (engine === 'live' && projRef.current) {
-        // 确认即按默认引擎打开：实时阅读缺失时回退经典阅读器。
-        void startLiveReader(projRef.current);
-      } else {
-        setPage('reader');
-      }
+      void openReaderRoute();
       queueMicrotask(() => {
         triggerAutoPreparation();
         kickSchedulerRef.current();
@@ -1606,17 +1596,9 @@ function App() {
     const snapshot = projRef.current;
     if (!snapshot) return;
     portraitOptimizationRef.current = true;
-    setPortraitOptimization({ running: true, error: null });
+    setPortraitOptimization({ running: true, characterId:target.characterId, error: null });
     try {
-      // Reader targets also carry the display asset; only these four fields
-      // belong to the strict IPC target schema, so whitelist before invoking.
-      const ipcTarget: PortraitCutoutTarget = {
-        characterId: target.characterId,
-        kind: target.kind,
-        slot: target.slot,
-        sourceFingerprint: target.sourceFingerprint
-      };
-      const result = await window.inkscene.optimizePortrait(snapshot, ipcTarget);
+      const result = await window.inkscene.optimizePortrait(snapshot, target);
       if (!result.ok) throw new Error(result.error);
       const current = projRef.current;
       if (!current) throw new Error('项目已关闭，抠像结果未应用。');
@@ -1626,7 +1608,7 @@ function App() {
     } catch (exception) {
       const message = errorMessage(exception);
       setPortraitOptimization({
-        running: false,
+        characterId:target.characterId, running: false,
         error: message === '请求已取消'
           ? '已取消本地抠像，原始立绘与已有显示副本保持不变。'
           : `${message} 原始立绘保持不变。`
@@ -2029,20 +2011,6 @@ function App() {
     }));
   };
 
-  // ---- reader actions ----
-  const setParagraphIdx = (index: number, start?: number, finished = false, end?: number) => {
-    const current = projRef.current;
-    if (!current) return;
-    const position = start ?? current.novel.paragraphs[index]?.start ?? 0;
-    const next = { ...current, readingProgress: readingPosition(current, index, position, position, finished, undefined, end) };
-    if (current.readingProgress.liveSourceStart !== undefined && samePosition(current,next)) return;
-    commitProject(next);
-    if (current.readingProgress.paragraphIdx !== index) queueMicrotask(() => {
-      triggerAutoPreparation();
-      kickSchedulerRef.current();
-    });
-  };
-
   // ---- settings actions ----
   const saveSettingsAndKeys = async (
     next: AppSettings,
@@ -2129,7 +2097,7 @@ function App() {
     if (sceneVisits.current.projectId !== id) {
       sceneVisits.current = { projectId: id, current: '', visited: new Set<string>(), revisits: 0 };
     }
-    if (page !== 'reader' && !liveSessionRef.current) return;
+    if (!liveSessionRef.current) return;
     const sceneId = currentScene?.id ?? '';
     if (sceneVisits.current.current === sceneId) return;
     sceneVisits.current.current = sceneId;
@@ -2138,19 +2106,13 @@ function App() {
     sceneVisits.current.visited.add(sceneId);
   }, [project?.id, currentScene?.id, page]);
 
-  const currentDialogue = useMemo(() => {
-    if (!project) return null;
-    const paragraph = project.novel.paragraphs[project.readingProgress.paragraphIdx];
-    if (!paragraph) return null;
-    return project.dialogueLines.find(line => line.paragraphId === paragraph.id) || null;
-  }, [project]);
-
   const selectedCharacters = useMemo(() => {
     if (!project || !isPlanPrepared(plan)) return [];
     return safeSelectReadingCharacters(project, plan.startIdx, plan.endIdx);
   }, [project, plan.startIdx, plan.endIdx]);
 
   const artActions: ArtActions = {
+    cutout: IS_BROWSER ? undefined : { ...portraitOptimization, start:optimizePortrait, cancel:cancelPortraitOptimization },
     cgEnabled:!!settings && cgEnabled(settings.imageProvider),
     updateShot: (scene,patch) => updateProject(current=>{
       if (!current.scenes.includes(scene) || scene.type!=='illustration') throw new Error('特写已更改，请重新打开。');
@@ -2326,11 +2288,24 @@ function App() {
   return (
     <div className={'app workbench-shell glass-ui' + (inLibrary ? ' in-library' : ' in-workspace')}
       style={{'--glass-blur':appearance.look.blur+'px','--glass-density':appearance.look.density+'%'} as React.CSSProperties}>
-      {!onBookshelf && !liveSession?.embedded && page!=='reader' &&
+      {!onBookshelf && !liveSession?.embedded &&
         <WorkspaceScenery key={protect?'protected':'all'} project={!protect && (page==='novel-import'||page==='settings') && lastPreview.current ? null : project}
           pinKey={pinKey} previous={lastPreview.current} onPreview={rememberPreview}/>}
       {(liveSession?.embedded || leaving) && project && <StoryStage project={project} pinKey={pinKey} session={liveSession} leaving={!!leaving} leave={leaveStage} paused={appearance.look.paused}/>}
       {storyDialog}
+      {project && excerpt !== undefined && <SourceExcerpt book={project} index={excerpt} close={()=>setExcerpt(undefined)}/>}
+      {readerFailure && <ArtDialog title="暂时无法进入故事" close={dismissReaderFailure}>
+        <div className="recovery-options reader-recovery">
+          <p role="alert">{readerFailure.message}</p>
+          <button onClick={()=>retryReader()}>重新尝试</button>
+          {readerFailure.embedded && <button onClick={()=>retryReader(true)}>本次使用独立窗口</button>}
+          <button onClick={()=>{
+            dismissReaderFailure();
+            setSettingsTarget({section:'renpy'});
+            navigateWorkspace('settings');
+          }}>检查 Ren’Py 设置</button>
+        </div>
+      </ArtDialog>}
       {busy && onBookshelf && !storyDialog && !recoveryDialog && <div className="in-progress-book" role="status">{busyLabel}…</div>}
       {recoveryDialog}
       {chapterDialog}
@@ -2378,7 +2353,7 @@ function App() {
 
             <NavItem active={onBookshelf} onClick={() => navigateWorkspace('library')} label="我的书架" icon="shelf" />
             <NavItem active={page === 'novel-import'} onClick={() => navigateWorkspace('novel-import')} label="导入小说" icon="folder" />
-            <NavItem active={page === 'reader'} onClick={openWorkspaceReader} label="沉浸式阅读" icon="book" disabled={!project} />
+            <NavItem active={!!liveSession} onClick={openWorkspaceReader} label={IS_BROWSER ? '预览原文' : '沉浸式阅读'} icon="book" disabled={!project} />
             <NavItem active={['reading','world','characters','scenes'].includes(page)}
               onClick={() => navigateWorkspace('reading')} label="作品编辑" icon="image" disabled={!project} />
             <div className="nav-divider"></div>
@@ -2498,7 +2473,7 @@ function App() {
             edit={updateProject} save={async()=>!!await handleSave()} close={()=>setSeriesView(undefined)} add={addSequel}/>}
           {onBookshelf && !!unlinked.length && <TaskRecovery unlinked entries={unlinked}
             disabled={busy} restore={restoreWork} forget={forgetWork}/>}
-          {(page === 'reading' || page === 'novel-import') && (
+          {!liveSession?.embedded && !leaving && (page === 'reading' || page === 'novel-import') && (
             <ReadingSetupPage taskStatus={taskStatus} key={page === "reading" ? project?.id : "import"}
               project={page === 'reading' ? project : null}
               plan={page === 'reading' ? plan : EMPTY_READING_PLAN}
@@ -2567,7 +2542,7 @@ function App() {
               liveSessionActive={liveSession !== null}
               onFocusLiveReader={focusLiveReader}
               onStopLiveReader={() => void stopLiveReader()}
-              onOpenReader={openReaderRoute}
+              onOpenReader={() => project && !IS_BROWSER ? void startLiveReader(project, {preview:true}) : openReaderRoute()}
               onOpenSettings={() => setPage('settings')}
               onOpenWorld={() => setPage('world')}
               assets={shownAssets}
@@ -2575,11 +2550,7 @@ function App() {
               onPause={pauseReadingPlan}
               onRetryFailed={retryFailedAssets}
               onPrioritize={prioritizeAssets}
-              onReadAt={index => {
-                if (liveSession && !window.confirm('实时阅读仍在运行，进度可能被同步覆盖。仍要在经典阅读器跳转吗？')) return;
-                setParagraphIdx(index);
-                setPage('reader');
-              }}
+              onReadAt={setExcerpt}
               focusStyle={focusStyle}
               onProposeStyle={proposeStyle}
               onApproveStyle={approveStyle}
@@ -2661,50 +2632,6 @@ function App() {
               onLink={(kind, relation, from, to, proof) => reviseWorldBible(current =>
                 manuallyLinkWorld(current, kind, relation, from, to, proof))} />
           )}
-          {page === 'reader' && project && !liveSession?.embedded && !leaving && (
-            <ReaderPage
-              suspended={!!(panel || chapterDialog || storyDialog || recoveryDialog || modeDialog || seriesView)}
-              developerMode={shotDiagnostics}
-              onFirstTextAvailable={markClassicText}
-              onBackgroundLoad={markClassicBackground}
-              project={project}
-              dialogue={currentDialogue}
-              onSetIdx={setParagraphIdx}
-              fontSize={settings?.fontSize || 16}
-              optimizingPortrait={portraitOptimization.running}
-              portraitOptimizationError={portraitOptimization.error}
-              onOptimizePortrait={target => void optimizePortrait(target)}
-              onCancelPortraitOptimization={cancelPortraitOptimization}
-              statusPanel={(currentChar, backgroundDiagnostic) => (
-                <ReadingStatusPanel taskStatus={taskStatus}
-                  mode={project.readingMode}
-                  plan={editOnlyRef.current && project.readingMode === 'production' ? { ...plan, paused: true } : plan}
-                  planApproved={planApproved}
-                  totalParagraphs={project.novel.paragraphs.length}
-                  preparation={preparation}
-                  preparationProgress={preparationProgress}
-                  assets={shownAssets}
-                  imageConfigured={imageConfigured}
-                  textConfigured={textConfigured}
-                  isDemo={isDemoProject(project)}
-                  backgroundDiagnostic={backgroundDiagnostic}
-                  onPause={() => pauseReadingPlan(true)}
-                  onResume={() => pauseReadingPlan(false)}
-                  onRetryFailed={retryFailedAssets}
-                  onRetryPreparation={retryPreparation}
-                  onCancelPreparation={cancelPreparation}
-                  onOpenSettings={() => setPage('settings')}
-                  onOpenAdjustment={() => navigateWorkspace('reading')}
-                  canRedrawScene={!!currentScene?.image && plan.sceneVersions[currentScene.id] !== undefined && imageConfigured}
-                  canRedrawCharacter={!!currentChar?.basePortrait && imageConfigured}
-                  onRedrawScene={() => currentScene && redrawCurrentAsset({ type: 'scene', id: currentScene.id, kind: 'base' })}
-                  onRedrawCharacter={() => currentChar && redrawCurrentAsset({ type: 'character', id: currentChar.id, kind: 'base' })}
-
-                  onSetAutoContinue={setAutoContinue}
-                />
-              )}
-            />
-          )}
           {page === 'settings' && (
             <SettingsPage
               target={settingsTarget} editingOnly={editOnlyRef.current}
@@ -2713,8 +2640,6 @@ function App() {
               project={project}
               sceneRevisits={sceneVisits.current.revisits}
               onOpenQuality={() => setPage('quality')}
-              shotDiagnostics={shotDiagnostics}
-              onShotDiagnostics={setShotDiagnostics}
               onAutoContinue={setAutoContinue}
               onPause={pauseReadingPlan}
               planApproved={planApproved}
@@ -2731,7 +2656,7 @@ function App() {
             <RenpyPage
               project={project}
               isBrowser={IS_BROWSER}
-              onOpenReader={() => setPage('reader')}
+              onOpenReader={openReaderRoute}
               onOpenSettings={() => setPage('settings')}
             />
           )}

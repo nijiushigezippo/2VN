@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ImageTarget } from '@shared/bridge';
-import type { AssetPipelineState } from '../components/ReadingStatusPanel';
+import type { AssetPipelineState } from '../reading-tasks';
 import type { PreparationUiState } from '../pages/ReadingSetupPage';
 import { readingIpc, type ReadingPreparationProgressEvent } from '../reading-flow-api';
 

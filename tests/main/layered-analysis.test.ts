@@ -594,7 +594,7 @@ describe('layered preparation', () => {
   it.each(['classic', 'layered'])('loads settings and approved assets saved with the previous %s flag', async analysisMode => {
     const settings = AppSettingsSchema.parse({ schemaVersion: 1, analysisMode, readingEngine: 'classic', textProvider: config });
     expect(settings).not.toHaveProperty('analysisMode');
-    expect(settings.readingEngine).toBe('classic');
+    expect(settings.readingEngine).toBe('live');
     expect(settings.textProvider).toEqual(config);
     const original = approvedScene(approvedBaseProject());
     const approved = approveReadingPlan(original);

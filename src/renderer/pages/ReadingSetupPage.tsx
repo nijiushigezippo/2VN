@@ -14,7 +14,7 @@ import { ENVIRONMENT_FIELD_LABELS, environmentCompletenessProblems, sceneEnviron
 import { characterPortraitDescription, styleCompletenessProblems } from '@shared/reading-quality';
 import { spoilerEnabled } from '@shared/spoiler-protection';
 import { AssetGallery } from './AssetsOverviewPage';
-import type { AssetPipelineState } from '../components/ReadingStatusPanel';
+import type { AssetPipelineState } from '../reading-tasks';
 import { continuousFullArt, getBookPreparationPending, hasReadingCharacterApproval, readingCharacterProblem, readingSceneAdmission,
   readingStyleProblem } from '@shared/reading-flow';
 import { compileSceneTimeline, sceneNarrativeFrame } from '@shared/presentation-scene';
@@ -762,7 +762,7 @@ export function ReadingSetupPage({
         }}><SlidersHorizontal size={15}/>作品设置</button>
         <button className="btn btn-accent" onClick={liveSessionActive ? onFocusLiveReader : onOpenReader} data-testid="reading-open-engine">
           <BookOpen size={16}/>
-          {liveSessionActive ? "回到 Ren'Py" : !planApproved ? '阅读原文' : project.readingProgress.paragraphIdx ? '继续阅读' : '开始阅读'}
+          {liveSessionActive ? "回到 Ren'Py" : isBrowser ? '预览原文' : !planApproved ? '阅读原文' : project.readingProgress.paragraphIdx ? '继续阅读' : '开始阅读'}
         </button>
       </div>
       {textOnly ? <div className="editor-progress">已保留完整原文，未启动 AI。
@@ -907,7 +907,7 @@ export function ReadingSetupPage({
         文本模型尚未配置，仍可阅读原文。
         <button className="btn btn-ghost" onClick={onOpenSettings}>前往设置</button>
       </div>}
-      {isBrowser && <p className="muted">浏览器预览仅支持查看素材和阅读原文。</p>}
+      {isBrowser && <p className="muted">浏览器支持查看素材和预览原文片段，进入故事请使用桌面版。</p>}
       {liveSessionActive && <div className="reading-notice" data-testid="live-reader-active-notice">
         Ren'Py 实时阅读进行中。
         {onStopLiveReader && <button className="link-button" onClick={onStopLiveReader}>结束实时阅读</button>}

@@ -6,15 +6,8 @@ import type {
   LiveReaderEvent,
   LiveReaderStatus
 } from '@shared/live-reader-api';
-import type { AppSettings, Project, VisualAsset } from '@shared/schema';
+import type { Project, VisualAsset } from '@shared/schema';
 import { readReadingPlan, type ReadingPlan } from './reading';
-
-export type ReadingEngine = 'live' | 'classic';
-
-export const READER_ENGINE_LABELS: Record<ReadingEngine, string> = {
-  live: "Ren'Py 实时阅读器（默认）",
-  classic: '2VN 经典阅读器（备用）'
-};
 
 /** 主进程契约尚未把 LiveReaderApi 并入 InkSceneAPI 时的本地适配类型。 */
 export type LiveReaderBridge = InkSceneAPI & Partial<LiveReaderApi>;
@@ -28,24 +21,10 @@ export interface LiveSession {
 
 export type LiveEventDecision = 'ignore' | 'adopt-started' | 'accept';
 
-/** 读取默认引擎；旧设置/内存草稿缺少字段时同样按实时阅读（live）处理。 */
-export function readerEngineOf(settings: AppSettings | null | undefined): ReadingEngine {
-  return settings?.readingEngine === 'classic' ? 'classic' : 'live';
-}
-
-export function resolveReaderEntry(engine: ReadingEngine, liveAvailable: boolean): 'live' | 'classic' {
-  return engine === 'live' && liveAvailable ? 'live' : 'classic';
-}
-
 export function liveReaderBridge(): LiveReaderBridge | null {
   if (typeof window === 'undefined') return null;
   const api = (window as Window & { inkscene?: InkSceneAPI }).inkscene as LiveReaderBridge | undefined;
   return api ?? null;
-}
-
-export function liveReaderAvailable(): boolean {
-  const api = liveReaderBridge();
-  return !!api && typeof api.liveReaderStart === 'function';
 }
 
 export function hasLiveReaderStart(api: LiveReaderBridge | null): api is LiveReaderBridge & Pick<LiveReaderApi, 'liveReaderStart'> {

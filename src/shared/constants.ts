@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.35.0';
+export const APP_VERSION = '0.36.0';
 export const APP_NAME = '2VN';
 export const PROJECT_SCHEMA_VERSION = 1;
 export const SETTINGS_SCHEMA_VERSION = 1;

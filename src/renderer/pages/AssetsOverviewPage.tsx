@@ -213,7 +213,7 @@ export function AssetGallery({ project, art, selected, merge, renderCharacter, r
         {!hideFuture && !portrait && row.type === 'illustration' && <>
           <p title={row.summary}>{row.summary}</p>
           <button className="link-button" disabled={art.busy || row.paragraphStartIdx >= project.novel.paragraphs.length}
-            onClick={() => onReadAt(row.paragraphStartIdx)}>在经典阅读器查看第 {row.paragraphStartIdx + 1} 段</button>
+            onClick={() => onReadAt(row.paragraphStartIdx)}>查看原文 · 第 {row.paragraphStartIdx + 1} 段</button>
         </>}
         <div className="art-actions">
           <button className="btn btn-ghost" onClick={() => open()}>编辑</button>
@@ -241,7 +241,7 @@ export function AssetGallery({ project, art, selected, merge, renderCharacter, r
       {gate?.quick && <p className="muted">确认生成会调用已配置的生图服务，可能产生费用。</p>}
     </ArtDialog>}
     {showTimeline && backgrounds && <SceneInspector stats={backgrounds} project={project} close={()=>setShowTimeline(false)}
-      read={i=>{setShowTimeline(false);onReadAt(i);}}/>}
+      read={onReadAt}/>}
     {reviewActor && uses && <ArtDialog title={'核对对白 · ' + reviewActor.name} close={()=>setReview(undefined)}>
       <p>以下段落的说话人标注未能用于演出。重新分析会将对应段落及上下文发送至已配置的文本服务，可能计费。</p>
       <div className="portrait-list">{uses.get(reviewActor.id)!.issues.map(i=>{

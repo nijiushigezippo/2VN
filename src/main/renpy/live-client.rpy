@@ -45,6 +45,9 @@ init python in inkscene_live:
     highest = -1
     completed = False
     load_anchor = None
+    # The host initially paints off-screen. Do not overwrite the previous
+    # checkpoint if embedding fails before the first visible frame.
+    bookmark_ready = not bool(os.environ.get("INKSCENE_HOST"))
     checkpoint_lock = threading.Lock()
     next_kind = None
     pending = []
@@ -114,7 +117,7 @@ init python in inkscene_live:
         # final checkpoint with an old poll or a lower high-water mark.
         with checkpoint_lock:
             ordinal = current[0]
-            if not 0 <= ordinal < len(units) or (done.is_set() and not final):
+            if not bookmark_ready or not 0 <= ordinal < len(units) or (done.is_set() and not final):
                 return
             data = {
                 "pid": os.getpid(), "ordinal": ordinal, "furthestOrdinal": max(highest, ordinal),
@@ -145,7 +148,7 @@ init python in inkscene_live:
                     "sourceFingerprint": identity[1],
                 }
                 write_json("inkscene-reader-heartbeat.json", checkpoint)
-                if (ordinal, furthest) != last_checkpoint:
+                if bookmark_ready and (ordinal, furthest) != last_checkpoint:
                     save_position()
                     last_checkpoint = (ordinal, furthest)
             try:
@@ -652,6 +655,9 @@ init python in inkscene_live:
         next_kind = "load"
 
     def command(kind):
+        global bookmark_ready
+        if kind == "mounted":
+            bookmark_ready = True
         pending.append(kind)
 
     def refresh():

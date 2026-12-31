@@ -17,7 +17,7 @@
 
 ![2VN 沉浸式作品库。《雨夜幽灵》的雨巷被一道闪电照亮，下方可切换《十宗罪》系列、《鬼吹灯之精绝古城》和《盗墓笔记》。](docs/showcase/library.jpg)
 
-<p align="center"><sub>Windows x64　 ·　 v0.35.0　 ·　 原「墨境 InkScene」　 ·　 兼容旧版作品</sub></p>
+<p align="center"><sub>Windows x64　 ·　 v0.36.0　 ·　 原「墨境 InkScene」　 ·　 兼容旧版作品</sub></p>
 
 ## 实机画面
 
@@ -49,9 +49,11 @@
 
 ### 从 GitHub 下载并运行
 
-[下载源码 ZIP](https://github.com/nijiushigezippo/2VN/archive/refs/heads/main.zip) · [查看已发布的版本](https://github.com/nijiushigezippo/2VN/releases)
+**[下载 2VN v0.36.0 Windows x64 便携版](https://github.com/nijiushigezippo/2VN/releases/download/v0.36.0/2VN-Portable-0.36.0-win-x64.zip)** · [查看所有版本](https://github.com/nijiushigezippo/2VN/releases)
 
-GitHub 的 **Code → Download ZIP** 提供源码。如果你已经有便携版，可以直接[跳到试读](#试读雨巷初遇)。如果发布页里还没有便携包，按下面五步运行源码。
+首次使用建议下载便携版，完整解压后双击 `2VN.exe`，然后[试读《雨巷初遇》](#试读雨巷初遇)。升级前请关闭旧版并备份 `Data` 文件夹，将它复制到新解压的 `2VN` 目录，再启动新版。
+
+如果你通过 **Code → Download ZIP** [下载了源码](https://github.com/nijiushigezippo/2VN/archive/refs/heads/main.zip)，请按以下五步运行。
 
 1. 安装 [Node.js](https://nodejs.org/zh-cn/download) 的 Windows 版，选择 **22 或更高版本**。安装时保留默认选项即可。
 2. 完整解压源码，进入能看见 `package.json` 的那一层。在资源管理器的地址栏输入 `cmd`，按回车。
@@ -62,14 +64,12 @@ GitHub 的 **Code → Download ZIP** 提供源码。如果你已经有便携版�
    ```
 
 4. 双击 **`启动2VN.cmd`**。首次启动会先构建应用，以后可以直接双击这个文件。
-5. 源码包不含 Ren’Py。第一次试读，先点 **导入小说 → 左侧「设置」→ 阅读偏好 → 2VN 经典阅读器（备用）→ 保存设置**，再回「我的书架」。
+5. 源码包不含阅读引擎。下载并解压 [Ren’Py Windows SDK](https://www.renpy.org/latest.html)。在 2VN 的 **设置 → Ren’Py → 选择 SDK 目录** 中选择包含 `renpy.exe` 的文件夹，点 **检测 SDK**。检测通过后点 **保存设置**。
 
 <details>
-<summary>查看阅读器选项，或给源码版安装 Ren’Py</summary>
+<summary>便携版和旧版用户需要改设置吗？</summary>
 
-![阅读偏好中选中 2VN 经典阅读器，保存后即可试读。](docs/guide/reader-pref.jpg)
-
-想使用全屏演出和游戏存档，可以下载 [Ren’Py Windows SDK](https://www.renpy.org/latest.html) 并解压。在 **设置 → Ren’Py → 选择 SDK 目录** 中选中解压后包含 `renpy.exe` 的文件夹，点击「检测 SDK」。检测通过后，到「阅读偏好」选中「Ren’Py 实时阅读器」，点击「保存设置」。
+自 v0.36.0 起，所有故事统一用 Ren’Py 阅读。旧版的阅读偏好会自动迁移，无需重新导入作品。原文和配图共用同一个阅读窗口，没配 AI 服务也能翻页。
 
 完整便携版可以将 SDK 目录留空。[查看便携版使用说明](resources/portable-guide.txt)
 
@@ -81,16 +81,14 @@ GitHub 的 **Code → Download ZIP** 提供源码。如果你已经有便携版�
 
 1. 在首页点 **开始体验**。如果书架上已有其他作品，点 **导入小说 → 打开演示项目**。
 2. 看到角色卡片，就已经打开了演示作品。直接点右上角的 **阅读原文**，无需准备阅读计划。
-3. 在经典阅读器里点底部 **下一段 →** 翻页，点 **自动** 连续播放。使用 Ren’Py 时，点击画面即可翻页。
+3. 点击画面翻页。将鼠标移到画面下沿可以开启 **自动**，移到上沿可返回 **作品库**。
 
 <details>
-<summary>跟着截图找到「开始体验」「阅读原文」和「下一段」</summary>
+<summary>跟着截图找到「开始体验」和「阅读原文」</summary>
 
 ![首次启动的作品库。左侧是《雨巷初遇》的「开始体验」，顶部是「导入小说」。](docs/guide/cover.jpg)
 
-| 作品编辑 · 右上角「阅读原文」 | 经典阅读器 · 下方「下一段」 |
-| :---: | :---: |
-| ![《雨巷初遇》编辑页的四张内置角色卡片。](docs/guide/workshop.jpg) | ![经典阅读器底部有上一段、自动和下一段。](docs/guide/classic.jpg) |
+![《雨巷初遇》编辑页。点击右上角「阅读原文」进入故事。](docs/guide/workshop.jpg)
 
 </details>
 
@@ -156,7 +154,7 @@ GitHub 的 **Code → Download ZIP** 提供源码。如果你已经有便携版�
 </p>
 
 > [!TIP]
-> **保存作品**会把原文、编辑内容和已有图片写入项目文件。**Ren’Py 存档**用来回到某个阅读位置，保存在本机。只复制 `.2VN` 文件不会带走这些存档。
+> **翻页后进度自动记在本机**。编辑页的「查看原文」只显示目标段落及相邻内容，不会改写阅读进度。**保存作品**会把原文、编辑内容和已有图片写入项目文件。**Ren’Py 存档**用来回到某个阅读位置，保存在本机。只复制 `.2VN` 文件不会带走这些存档。
 
 ## 让 AI 为小说配图
 
@@ -225,7 +223,9 @@ GitHub 的 **Code → Download ZIP** 提供源码。如果你已经有便携版�
 <details>
 <summary>打开后没有画面，或提示找不到 Ren’Py，怎么办？</summary>
 
-先去 **设置 → 阅读偏好** 选择「2VN 经典阅读器（备用）」并保存，确认能读到正文。完整便携版请确认 ZIP 已解压完整。若内嵌窗口黑屏，可以勾选「使用独立窗口」，保存后重新进入阅读。
+如果窗口嵌入失败，点 **本次使用独立窗口**。下次也想这样阅读，可以在 **设置 → 阅读偏好** 勾选「使用独立窗口」并保存。
+
+如果提示找不到引擎，点 **检查 Ren’Py 设置 → 检测 SDK**。便携版请完整解压 ZIP 并将自定义 SDK 路径留空。源码版请选择包含 `renpy.exe` 的目录。保存设置后重新进入故事。
 
 </details>
 

@@ -74,7 +74,7 @@ async function main() {
   try {
     const profile = path.join(work, 'profile');
     await fs.mkdir(profile);
-    await fs.writeFile(path.join(profile, 'settings.json'), JSON.stringify({ schemaVersion: 1, saveApiKeys: false, readingEngine: 'classic',
+    await fs.writeFile(path.join(profile, 'settings.json'), JSON.stringify({ schemaVersion: 1, saveApiKeys: false, separateReader:true,
       imageProvider: {enabled:true,model:'fixture-image',baseUrl:'http://127.0.0.1:'+server.address().port+'/v1'},
       textProvider: { model: 'fixture', protocol: 'openai-chat', baseUrl: 'http://127.0.0.1:' + server.address().port + '/v1' } }));
     const env = { ...process.env, INKSCENE_TEST_USER_DATA: profile };
@@ -91,8 +91,7 @@ async function main() {
     const close = () => page.getByRole('button',{name:'关闭',exact:true}).click();
     const cg = page.locator('.reading-scene-card').filter({ hasText: '钥匙特写' });
     await expect(page.getByTestId('reading-deferred')).toContainText('1 张画面暂未通过');
-    await page.getByRole('button', { name: '开始阅读并自动修复' }).click();
-    await expect(page.locator('.reader-page')).toContainText('旧宅的木门敞开');
+    await require('./ui-test-reader.cjs')(page, page.getByRole('button', { name: '开始阅读并自动修复' }));
     await expect.poll(()=>calls).toEqual(['background']);
     releaseFirst();
     await expect.poll(()=>images.length).toBe(1);
@@ -148,8 +147,7 @@ async function main() {
     await expect(page.locator('.reading-scene-card')).toContainText('尚未通过原文核对');
     await expect(page.locator('.reading-scene-card')).not.toContainText('包含人物元素');
     await close();
-    await page.getByRole('button', { name: '开始阅读并自动修复' }).click();
-    await expect(page.locator('.reader-page')).toContainText('清晨，长沙镖子岭。');
+    await require('./ui-test-reader.cjs')(page, page.getByRole('button', { name: '开始阅读并自动修复' }));
     await expect.poll(()=>images.length).toBe(2);
     await expect.poll(async()=>{await page.getByRole('button', { name: '保存', exact: true }).click();
       return JSON.parse(await fs.readFile(oldFile,'utf8')).scenes[0].image?.meta?.status;
@@ -183,8 +181,7 @@ async function main() {
       throw error;
     });
     await expect(page.getByTestId('reading-deferred')).toHaveCount(0);
-    await page.getByRole('button', { name: '确认并开始阅读', exact: true }).click();
-    await expect(page.locator('.reader-page')).toContainText('木桌上的铜钥匙');
+    await require('./ui-test-reader.cjs')(page, page.getByRole('button', { name: '确认并开始阅读', exact: true }));
     await expect.poll(()=>images.length).toBe(5);
     await page.getByRole('button', { name: '保存', exact: true }).click();
     await expect.poll(async () => JSON.parse(await fs.readFile(cgFile, 'utf8')).readingPlan.closeupVersions)
@@ -215,12 +212,13 @@ async function main() {
     console.log('Passed automatic repair and generation of closeup, overlay and full illustration.');
     await page.locator('nav').getByRole('button',{name:'作品编辑', exact:true}).click();
     await page.locator('.editor-tabs').getByRole('button',{name:/^重点特写/}).click();
-    await page.getByRole('button',{name:'在经典阅读器查看第 2 段'}).click();
-    await expect(page.locator('.reader-page')).toContainText('窗边的旧信封');
+    await page.getByRole('button',{name:'查看原文 · 第 2 段'}).click();
+    await expect(page.locator('.source-excerpt [aria-current]')).toContainText('窗边的旧信封');
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: '保存', exact: true }).click();
-    await expect.poll(async () => JSON.parse(await fs.readFile(skippedFile, 'utf8')).readingProgress.paragraphIdx).toBe(1);
+    await expect.poll(async () => JSON.parse(await fs.readFile(skippedFile, 'utf8')).readingProgress.paragraphIdx).toBe(completed.readingProgress.paragraphIdx);
     assert.equal(calls.length,6);
-    console.log('Passed closeup jump and saved reader position.');
+    console.log('Passed read-only closeup excerpt with unchanged reader position.');
     console.log('Passed packaged scene card retries, failure feedback, source review, and saved prompts.');
   } finally {
     releaseFirst();

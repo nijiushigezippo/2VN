@@ -73,9 +73,8 @@ async function run() {
     await click('设置');
     await expect(el('.book-preferences')).toContainText('当前仅编辑，自动生成已暂停');
     await expect(el('.book-preferences input').last()).toBeChecked();
-    await expect(el('label[for="classic-font-size"]')).toContainText('经典阅读器字号');
-    await expect(el('#classic-font-size').locator('..')).toContainText('Ren’Py 实时阅读器');
-    await p.getByTestId('reader-engine-classic').check();
+    await expect(el('[name=readingEngine], #classic-font-size')).toHaveCount(0);
+    await expect(p.getByTestId('reader-separate')).not.toBeChecked();
     await click('保存设置');
     await expect(el('.settings-footer')).toContainText('设置已保存');
     await search('春日港口');
@@ -85,7 +84,7 @@ async function run() {
     await el('.story-bar button').click();
     await expect(el('.settings-page')).toBeVisible();
     await expect(el('.story-menu')).toHaveCount(0);
-    console.log('PASS cover focus, search Enter, return route, editing pause and font settings');
+    console.log('PASS cover focus, search Enter, return route, editing pause and unified reader settings');
 
     await click('导入小说');
     const text='第一章　新的故事\n雨后初晴。';
@@ -207,45 +206,17 @@ async function run() {
     await click('我的书架');
     await click('编辑项目《秋天来信》');
     await el('.editor-header').waitFor();
-    await click('沉浸式阅读');
-    const pos=el('.reader-progress input');
-    await click('查看原文');
-    await key('Escape');
-    await expect(el('.reader-log')).toHaveCount(0);
-    await click('下一段 →');
-    const start=Number(await pos.inputValue());
-    await key('ArrowRight');
-    await expect(pos).toHaveValue(String(start+1));
-    await el('.speed-select').selectOption('1500');
-    const play=el('.reader-controls button').nth(1);
-    await play.click();
-    await search('钟楼');
-    await expect(el('.quick-result').first()).toContainText('当前作品 · 跳转章节');
-    await p.waitForTimeout(3300);
-    await expect(pos).toHaveValue(String(start+1));
-    await key('Escape');
-    await expect(pos).toHaveValue(String(start+2));
-    await click('查看原文');
-    await p.waitForTimeout(1750);
-    await expect(pos).toHaveValue(String(start+2));
-    await key('Escape');
-    await click('后台任务');
-    await el('.task-drawer').waitFor();
-    await p.waitForTimeout(1750);
-    await expect(pos).toHaveValue(String(start+2));
-    await key('Escape');
-    await play.click();
     await search('白夜');
     await key('Enter');
-    await expect(pos).toHaveValue('19');
-    await expect(el('.reader-text')).toContainText('白夜');
-    await expect(el('.story-menu')).toHaveCount(0);
-    await p.waitForTimeout(1700);
-    await expect(pos).toHaveValue('19');
+    await el('.story-stage.mounted').waitFor({timeout:45000});
+    await expect.poll(()=>JSON.parse(fs.readFileSync(path.join(dir,'recent-projects.json'),'utf8'))
+      .find(b=>b.id===books[1].id)?.position?.paragraphIdx).toBe(19);
+    await p.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));
+    await el('.cinema-shelf').waitFor({timeout:18000});
     for(const [i,b] of books.entries())expect(fs.readFileSync(b.filePath).equals(originals[i])).toBe(true);
     expect(await app.evaluate(()=>globalThis.probes)).toEqual(['text','image']);
     expect(errors).toEqual([]);
-    console.log('PASS classic reader keys, modal pause and resume, chapter jump, original files unchanged');
+    console.log('PASS native reader chapter jump, return to library, original files unchanged');
   } finally { await app.close(); }
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});

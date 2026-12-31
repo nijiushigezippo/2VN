@@ -44,7 +44,7 @@ async function main() {
   let app,page;
   try {
     const baseUrl='http://127.0.0.1:'+server.address().port+'/v1';
-    fs.writeFileSync(path.join(profile,'settings.json'),JSON.stringify({schemaVersion:1,readingEngine:'classic',
+    fs.writeFileSync(path.join(profile,'settings.json'),JSON.stringify({schemaVersion:1,
       imageProvider:{enabled:true,model:'fixture-image',baseUrl,timeoutMs:15000}}));
     app=await _electron.launch({executablePath:exe?path.resolve(exe):require('electron'),args:exe?[]:[root],
       cwd:root,env:{...process.env,INKSCENE_TEST_USER_DATA:profile,APPDATA:profile,LOCALAPPDATA:profile}});
@@ -58,8 +58,7 @@ async function main() {
     const toggle=page.getByLabel('后台持续生成全书合格画面');
     const status=page.getByTestId('reading-task-status');
     await button('打开项目').click();
-    await page.locator('.reader-page').waitFor();
-    await editor();
+    await page.locator('.editor-header').waitFor();
     await expect(status).toContainText('等待翻页');
     await button('调整作画范围').click();
     await expect(toggle).not.toBeChecked();
@@ -83,8 +82,7 @@ async function main() {
     await expect.poll(()=>JSON.parse(fs.readFileSync(file)).continuousArt).toBe('all');
     await page.reload();
     await button('打开项目').click();
-    await page.locator('.reader-page').waitFor();
-    await editor();
+    await page.locator('.editor-header').waitFor();
     await expect(status).toHaveText('自动生成已暂停');
     assert.equal(requests.length,1);
     await button('继续自动生成').click();

@@ -46,7 +46,11 @@ async function main() {
       if (!m) return false;
       dir = path.join(runtime,m.projectKey,m.scriptVersion+'-'+m.source);
       state = read(path.join(dir,'inkscene-reader-heartbeat.json'));
-      return !!state?.sessionId && state.sessionId !== lastSession;
+      // A heartbeat also exists while the window is hidden. Only stop a
+      // session after its visible page has produced a durable bookmark.
+      const checkpoint = read(path.join(dir,'inkscene-reader-checkpoint.json'));
+      return !!state?.sessionId && state.sessionId !== lastSession &&
+        checkpoint?.sessionId === state.sessionId && checkpoint.ordinal === state.ordinal;
     });
     lastSession=state.sessionId;
     assert.equal(state.ordinal,ordinal);

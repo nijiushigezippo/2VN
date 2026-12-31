@@ -295,22 +295,13 @@
 .glass-ui .quality-unit-list button,.glass-ui .world-list button { border-radius:9px; border-color:var(--border) }
 .glass-ui .world-stats strong,.glass-ui .quality-metric strong { color:#a4ecdb }
 
-/* The classic reader uses only its own scene beneath the text and controls. */
-.workbench-shell.glass-ui .page.reader-page { padding:0 }
-.glass-ui .reader-textbox {
-  background:linear-gradient(120deg,#ffffff0d,transparent),rgb(7 18 32 / max(76%,var(--glass-density)));
-  border:1px solid #fff4; border-radius:20px; box-shadow:var(--edge-light); backdrop-filter:var(--frost);
-}
-.glass-ui .reader-textbox .speaker-name { background:#ffdeb21c; color:var(--accent); border-radius:24px }
-.glass-ui .reader-textbox .reader-text { color:#fffdf8; text-shadow:0 1px 6px #0007 }
-.glass-ui :is(.reader-controls,.reader-progress,.reader-log) {
-  border-color:var(--border); background:#0c1c2ce6; backdrop-filter:var(--frost);
-}
-.glass-ui .reader-controls { flex-wrap:wrap; gap:9px }
-.glass-ui .reader-controls .btn:last-child { color:#142333; background:var(--ivory) }
-.glass-ui .reader-controls .btn:last-child:hover:not(:disabled) { color:#142333; background:#fff }
-.glass-ui .reader-log .log-para.current { background:#ffe1ac15; border-color:var(--accent) }
-.glass-ui .reader-log .log-idx { color:var(--text-muted) }
+.source-excerpt { display:grid; gap:12px; padding:4px 0 8px }
+.source-excerpt section { display:grid; gap:4px; color:var(--text-muted); padding:10px 16px; border:1px solid transparent }
+.source-excerpt section[aria-current=true] { color:var(--foreground); background:#ffe1ac12; border-color:#ffe1ac4d; border-radius:14px }
+.source-excerpt section[aria-current=true] small { color:var(--accent) }
+.source-excerpt section p { margin:0; font:16px/1.9 var(--font-serif); white-space:pre-wrap; overflow-wrap:anywhere }
+.source-excerpt footer { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:10px; color:var(--text-muted) }
+.reader-recovery p { overflow-wrap:anywhere }
 
 @media(max-width:1250px) {
   .glass-ui .workspace-services { display:none }

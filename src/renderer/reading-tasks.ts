@@ -2,6 +2,23 @@ import { continuousFullArt, needsReadingLookahead, READING_QUEUE_DEFAULT_PARAGRA
 import type { ImageTarget, Project } from '@shared/schema';
 
 export type WorkZone = ArtZone | 'manual' | 'portrait' | 'environment' | 'illustration';
+export interface AssetFailure {
+  key: string;
+  label: string;
+  error: string;
+  scenePromptId?: string;
+}
+
+export interface AssetPipelineState {
+  running: boolean;
+  currentLabel: string;
+  currentId?: string;
+  zone?: WorkZone;
+  phase: string;
+  succeeded: number;
+  failures: AssetFailure[];
+}
+
 type Choice = { target: ImageTarget; zone: WorkZone; redraw?: [string, ImageTarget] };
 
 // Recomputed after each provider request. An empty choice hands the slot to text if due.

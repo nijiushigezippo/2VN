@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LiveProgress, LiveReaderEvent } from '@shared/live-reader-api';
-import { AppSettingsSchema } from '@shared/schema';
+import { hasStoryEdits, storyVersion } from '@shared/story-entry';
 import { createDemoProject } from '@shared/demo-project';
 import { createProject } from '@shared/project-utils';
 import { withPeopleIndex } from '../worldbible/cases';
@@ -14,10 +14,7 @@ import {
   livePlanStatus,
   liveProgressParagraphIndex,
   liveProjectSignature,
-  liveReaderAvailable,
-  projectHasImages,
-  readerEngineOf,
-  resolveReaderEntry
+  projectHasImages
 } from '../../src/renderer/live-reader';
 import { readReadingPlan } from '../../src/renderer/reading';
 
@@ -53,18 +50,16 @@ function progress(overrides: Partial<LiveProgress> = {}): LiveProgress {
   };
 }
 
-describe('默认阅读引擎与功能路由', () => {
-  it('旧设置对象缺省为 live', () => {
-    expect(readerEngineOf(null)).toBe('live');
-    expect(readerEngineOf(AppSettingsSchema.parse({ schemaVersion: 1 }))).toBe('live');
-  });
-
-  it('可显式切换到经典阅读器；实时接口缺失时自动降级', () => {
-    expect(readerEngineOf(AppSettingsSchema.parse({ schemaVersion: 1, readingEngine: 'classic' }))).toBe('classic');
-    expect(resolveReaderEntry('classic', true)).toBe('classic');
-    expect(resolveReaderEntry('live', true)).toBe('live');
-    expect(resolveReaderEntry('live', false)).toBe('classic');
-    expect(liveReaderAvailable()).toBe(false);
+describe('本机阅读位置与作品修改分离', () => {
+  it('恢复书签不要求用户保存，但保留素材与设置更改保护', () => {
+    const local = structuredClone(project);
+    local.readingProgress.paragraphIdx = 1;
+    local.readingProgress.timestamp = new Date().toISOString();
+    local.updatedAt = local.readingProgress.timestamp;
+    expect(hasStoryEdits(project, storyVersion(project, local))).toBe(false);
+    local.readingPlan.paused = !project.readingPlan.paused;
+    expect(hasStoryEdits(project, storyVersion(project, local))).toBe(true);
+    expect(hasStoryEdits(project, storyVersion(project, local, true))).toBe(false);
   });
 });
 

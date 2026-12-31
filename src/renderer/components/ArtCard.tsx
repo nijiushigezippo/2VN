@@ -9,9 +9,10 @@ import { artHistory, artImage, artPrompt, artRecord, type ArtProposal } from '@s
 import { isCompleteVisualDesign, styleCompletenessProblems } from '@shared/reading-quality';
 import { getReadableSceneImage, previewBasePortraitPrompt } from '@shared/visual-workflow';
 import { sceneAssetIssue } from '@shared/scene-asset-quality';
-import { getAssetDisplayDataUrl } from '@shared/portrait-cutout';
+import { getAssetDisplayDataUrl, hasUsableCutout, portraitSourceFingerprint, type PortraitCutoutTarget } from '@shared/portrait-cutout';
 
 export interface ArtActions {
+  cutout?: { running:boolean; characterId?:string; error:string|null; start(target:PortraitCutoutTarget):void; cancel():void };
   cgEnabled?: boolean;
   updateShot?(scene:Scene,patch:Partial<Pick<Scene,'cgCast'|'cgCastManual'|'cgBackground'>>):boolean;
   editActor?:import('./Series').EditActor;
@@ -143,7 +144,8 @@ export function ArtCard({ project, target, actions, children }: React.PropsWithC
     }
   }, [project, row, draftEditor, original, saved, text]);
   const running = actions.running === row.id || working;
-  const failed = error || actions.failures.get(row.id);
+  const cutout = portrait && !masked && image && actions.cutout;
+  const failed = error || (cutout && cutout.characterId===row.id && cutout.error) || actions.failures.get(row.id);
   const status = artStatus(project, row, actions, text, running, failed);
   const quick = useRef(actions.editor?.quick);
   useEffect(() => {
@@ -214,6 +216,11 @@ export function ArtCard({ project, target, actions, children }: React.PropsWithC
       {failed && <p className="reading-source-line" role="alert">{failed}</p>}
       <div className="art-actions">
         <button className="btn btn-ghost" disabled={working || actions.busy} onClick={() => { if (showMore() && (text === saved || window.confirm("放弃尚未保存的提示词修改？"))) actions.manage(target); }}>更多操作</button>
+        {cutout && image && (cutout.running && cutout.characterId===row.id
+          ? <button className="btn" onClick={cutout.cancel}>取消抠图</button>
+          : <button className="btn btn-ghost" disabled={disabled || cutout.running || working} onClick={()=>cutout.start({
+              characterId:row.id, kind:'base', slot:null, sourceFingerprint:portraitSourceFingerprint(image)
+            })}>{hasUsableCutout(image) ? '重新抠图' : '立绘抠图'}</button>)}
         <button className="btn btn-ghost" disabled={disabled} onClick={() => actions.importImage(target)}>导入图片</button>
         {image?.meta?.status === 'unreviewed' && <button className="btn" disabled={disabled}
           onClick={() => actions.confirm(target)}>确认图片</button>}

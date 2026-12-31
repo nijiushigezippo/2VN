@@ -1,6 +1,7 @@
 import { dispatchStorage, storageEnabled } from '../storage-bridge';
 import { WorkSnapshots, snapshotKey } from '../work-snapshots';
 import { isDeepStrictEqual } from 'node:util';
+import { displayedStoryPage } from '../../shared/story-entry';
 import { projectInstance, sameBook, samePosition, readingPosition, sourceOffset } from '../../shared/reading-progress';
 import { randomUUID } from 'node:crypto';
 import { constants as bufferLimits } from 'node:buffer';
@@ -12,7 +13,7 @@ import type { Project } from '../../shared/schema';
 import { getReadingPlan, hasApprovedReadingPlan } from '../../shared/reading-flow';
 import { homedir } from 'node:os';
 import { portableSaves } from '../portable-profile';
-import type { SlotChoice, StoryBook } from '../../shared/live-reader-api';
+import type { ReaderTarget, SlotChoice, StoryBook } from '../../shared/live-reader-api';
 import { StorySaves } from './story-saves';
 import { renpySaveId, applyPresentationScreen, configureTemplate, portraitFiles, writeFiles } from './jobs';
 import { installRenpyFontFallback } from './fonts';
@@ -56,6 +57,7 @@ interface WindowHost {
 }
 interface Session {
   load?: SlotChoice;
+  target?: ReaderTarget;
   host?: WindowHost;
   mounted?: boolean;
   frameTimeout?: ReturnType<typeof setTimeout>;
@@ -208,8 +210,11 @@ export class LiveReader {
     if (session?.id === id && session.mounted && !session.exiting) session.host?.toggle();
   }
 
-  start(project: Project, notify: Session['notify'], preferProject = false, host?: WindowHost, load?: SlotChoice) {
+  start(project: Project, notify: Session['notify'], preferProject = false, host?: WindowHost, load?: SlotChoice, target?: ReaderTarget) {
+    if (target && (load || !project.novel.paragraphs[target.index] || (target.restart && target.index !== 0)))
+      throw new Error('无效的阅读位置，请重新选择章节。');
     if (this.session) {
+      if (target) throw new Error('请先结束当前阅读，再跳转到指定章节。');
       if (load) throw new Error('请先退出当前阅读，再读取存档。');
       if (sameBook(this.session.project, project) && !this.session.exiting &&
           this.session.source === renpySha256(project.novel.fullText)) {
@@ -222,7 +227,7 @@ export class LiveReader {
     }
     const source = renpySha256(project.novel.fullText);
     const session: Session = {
-      id: randomUUID(), host, project, load, preferProject: preferProject || !!load, source, directory: this.directory(project, source), notify,
+      id: randomUUID(), host, project, load, target, preferProject: preferProject || !!load || !!target, source, directory: this.directory(project, source), notify,
       status: { plan: 'empty', task: '', succeeded: 0, failed: 0, textAvailable: false, imagesAvailable: false },
       revision: 0, exiting: false, closed: false, running: false
     };
@@ -478,11 +483,13 @@ export class LiveReader {
     const savedProgress = session.project.readingProgress;
     // A classic-reader segment may begin inside a native page.
     const unitAt = (offset: number) => live.units.findIndex(unit => unit.sourceStart <= offset && offset < unit.sourceEnd);
-    const savedUnit = live.units[unitAt(sourceOffset(session.project))];
+    const targetIndex = session.target?.index ?? savedProgress.paragraphIdx;
+    const offset = session.target ? session.project.novel.paragraphs[targetIndex].start : sourceOffset(session.project);
+    const savedUnit = live.units[unitAt(offset)];
     const initialOrdinal = attached && live.units[heartbeat.ordinal] ? heartbeat.ordinal
       : previous && live.units[previous.ordinal] && previous.timestamp >= (Date.parse(savedProgress.timestamp ?? '') || 0)
         ? previous.ordinal
-        : (savedUnit ?? live.units.find(unit => unit.paragraphIndex >= savedProgress.paragraphIdx) ?? live.units[live.units.length - 1]).ordinal;
+        : (savedUnit ?? live.units.find(unit => unit.paragraphIndex >= targetIndex) ?? live.units[live.units.length - 1]).ordinal;
     const cache = new LiveAssetCache(session.directory, this.dependencies.validateImage, live.units);
     let firstBackgroundReported = false;
     const command = (command: LiveReaderCommand) => session.notify({
@@ -490,21 +497,28 @@ export class LiveReader {
     });
     let planRevision = -1;
     let planState: LiveReaderStatus['plan'] = 'empty';
+    // The hidden SDL window requests the target's assets before it becomes
+    // visible. Never publish that cursor to the shelf or recovery bundle yet.
+    let pendingPage: LiveProgress | undefined;
+    const publishPage = (progress: LiveProgress) => {
+      if (session.closed) return;
+      const firstSelection = (session.load || session.target) && !session.progress;
+      if (firstSelection && session.target?.restart) progress = { ...progress, kind: 'load' };
+      session.progress = progress;
+      session.project = displayedStoryPage(session.project, progress.paragraphIndex, progress);
+      if (firstSelection) this.saveRecovery(session);
+      session.notify({ kind: 'progress', sessionId: session.id, projectId: session.project.id, progress });
+    };
     const bridge = new LiveBridge({
       projectId: projectInstance(session.project), sourceFingerprint: session.source, mode: 'visual', units: live.units,
       initialOrdinal, initialFurthestOrdinal: Math.max(
-        unitAt(savedProgress.furthestSourceStart ?? 0),
+        unitAt(savedProgress.furthestSourceStart ?? sourceOffset(session.project)),
         live.units[previous?.furthestOrdinal ?? -1]?.ordinal ?? initialOrdinal,
         attached ? live.units[heartbeat.furthestOrdinal]?.ordinal ?? initialOrdinal : initialOrdinal
       ),
       onProgress: progress => {
-        const loaded = session.load && !session.progress;
-        session.progress = progress;
-        session.project = { ...session.project, readingProgress: readingPosition(session.project, progress.paragraphIndex,
-          progress.sourceStart, progress.furthestSourceStart, progress.finished, undefined, progress.sourceEnd, progress.displayed) };
-        if (progress.kind === 'load' && !progress.finished) delete session.project.readingProgress.finished;
-        if (loaded) this.saveRecovery(session);
-        session.notify({ kind: 'progress', sessionId: session.id, projectId: session.project.id, progress });
+        if (session.host && !session.mounted) pendingPage = progress;
+        else publishPage(progress);
       },
       onCommand: command,
       onWindow: event => {
@@ -518,6 +532,10 @@ export class LiveReader {
         session.mounted = true;
         clearTimeout(session.frameTimeout);
         session.notify({kind:'mounted',sessionId:session.id,projectId:session.project.id});
+        if (pendingPage) {
+          publishPage(pendingPage);
+          pendingPage = undefined;
+        }
       },
       getRevision: () => session.revision,
       getStatus: () => {
@@ -545,7 +563,7 @@ export class LiveReader {
     });
     session.bridge = bridge;
     const loadSlot = session.load ? await this.slots.select(session.load, this.saveIdentity(session.project)) : undefined;
-    const config = { ...await bridge.listen(), loadSlot, completed: !!savedProgress.finished, scriptVersion: LIVE_SCRIPT_VERSION, sourceSha256: session.source };
+    const config = { ...await bridge.listen(), loadSlot, completed: !session.target?.restart && !!savedProgress.finished, scriptVersion: LIVE_SCRIPT_VERSION, sourceSha256: session.source };
     if (session.closed) { bridge.close(); return; }
     await atomicJson(path.join(session.directory, configName), config);
     this.saveRecovery(session);
@@ -583,7 +601,7 @@ export class LiveReader {
     });
     session.terminate = undefined;
     const missingFrame = session.host && !session.mounted && !session.exiting;
-    this.finish(session, missingFrame ? '无法嵌入阅读窗口。请在设置中启用独立窗口，或切换到经典阅读器。' :
+    this.finish(session, missingFrame ? '无法嵌入阅读窗口。可尝试使用独立窗口阅读。' :
       report.ok || session.exiting ? undefined : report.detail);
   }
 }

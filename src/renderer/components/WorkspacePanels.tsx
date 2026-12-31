@@ -9,7 +9,7 @@ import type { WorkEntry } from '@shared/checkpoint';
 import { modeNames } from '@shared/reading-mode';
 import { ArtDialog } from './ArtCard';
 import type { PreparationUiState } from '../pages/ReadingSetupPage';
-import type { AssetPipelineState } from './ReadingStatusPanel';
+import type { AssetPipelineState } from '../reading-tasks';
 
 interface SearchItem {
   name: string;

@@ -26,7 +26,7 @@ async function checkPageTurns(app,page) {
   // Track progress in React, but do not let its offscreen workbench paint over SDL.
   const main=page.locator('.workbench-shell > .main');
   const indicator=main.locator('.workspace-project .dirty-dot');
-  await expect(indicator).toHaveCount(1);
+  await expect(indicator).toHaveCount(0);
   const report=require('node:child_process').execFileSync('powershell.exe',[
     '-NoProfile','-NonInteractive','-File',path.join(__dirname,'test-reader-turns.ps1'),handle,String(pid),dir
   ],{windowsHide:true,timeout:42000,encoding:'utf8'}).trim();

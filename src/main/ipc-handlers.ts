@@ -215,7 +215,7 @@ export function registerIpcHandlers(ipc: typeof ipcMain, matting: PortraitMattin
   handleRenpy(LIVE_READER_CHANNELS.saves, input => liveReader.saves(storyBook.parse(input)));
   handleRenpy(LIVE_READER_CHANNELS.previews, (ticket,slots) =>
     liveReader.previews(z.string().uuid().parse(ticket),z.array(z.string().max(32)).min(1).max(6).parse(slots)));
-  ipc.handle(LIVE_READER_CHANNELS.start, (event, input: unknown, preferProject: unknown, embed: unknown, requested?:unknown) => {
+  ipc.handle(LIVE_READER_CHANNELS.start, (event, input: unknown, preferProject: unknown, embed: unknown, requested?:unknown, target?:unknown) => {
     if (!validateSender(event)) return err('非法请求来源');
     try {
       const owner = event.sender;
@@ -257,7 +257,8 @@ export function registerIpcHandlers(ipc: typeof ipcMain, matting: PortraitMattin
           parent?.focus();
         }
       }, preferProject === true, host, requested == null ? undefined :
-        z.object({ticket:z.string().uuid(),slot:z.string().max(32)}).strict().parse(requested)));
+        z.object({ticket:z.string().uuid(),slot:z.string().max(32)}).strict().parse(requested),
+        target == null ? undefined : z.object({index:z.number().int().nonnegative(), restart:z.boolean().optional()}).strict().parse(target)));
     } catch (error) {
       return err(error instanceof Error ? error.message : String(error));
     }

@@ -1,7 +1,7 @@
 {
   "name": "2vn",
   "productName": "2VN",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "description": "2VN · To Visual Novel",
   "main": "dist-electron/main.js",
   "author": "2VN",
@@ -26,6 +26,7 @@
     "test:worldbible": "node scripts/benchmark-worldbible.cjs",
     "test:worldbible:desktop": "node scripts/test-worldbible-workspace.cjs",
     "test:watch": "vitest",
+    "test:reader": "node scripts/test-unified-reader.cjs",
     "test:story": "node scripts/test-story-menu.cjs",
     "test:spoilers": "node scripts/test-spoilers.cjs",
     "test:widescreen": "node scripts/test-widescreen.cjs",

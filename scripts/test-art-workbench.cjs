@@ -49,7 +49,7 @@ async function main() {
     await app.evaluate(({dialog}, file) => { dialog.showOpenDialog = async () => ({ canceled:false, filePaths:[file] }); }, file);
     const settings = await page.evaluate(async baseUrl => {
       const value = (await window.inkscene.getSettings()).data.settings;
-      return window.inkscene.saveSettings({ ...value, saveApiKeys:false, readingEngine:'classic',
+      return window.inkscene.saveSettings({ ...value, saveApiKeys:false,
         imageProvider:{...value.imageProvider, enabled:true, model:'fixture-image', baseUrl, timeoutMs:5000} }, { image:'fixture-only' });
     }, 'http://127.0.0.1:' + server.address().port + '/v1');
     assert.ok(settings.ok, settings.error);
@@ -199,7 +199,7 @@ async function main() {
     await click(page,'确认批量生成');
     await expect(page.getByText('当前合格画面已准备完成')).toBeVisible();
     assert.equal(requests.length,8);
-    await expect(page.locator('.reader-page')).toHaveCount(0);
+    await expect(page.locator('.story-stage,.live-reader-panel')).toHaveCount(0);
     await expect.poll(() => page.evaluate(async () => {
       const entries = (await window.inkscene.listWork()).data;
       if (!entries?.length) return null;

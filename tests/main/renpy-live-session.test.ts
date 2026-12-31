@@ -5,7 +5,7 @@ import os from 'node:os';
 import { approvedBaseProject } from '../helpers/visual-fixture';
 import { createProject, validateProject } from '../../src/shared/project-utils';
 import { LiveReader } from '../../src/main/renpy/live-reader';
-import { LIVE_SCRIPT_VERSION } from '../../src/main/renpy/live-story';
+import { createLiveStory, LIVE_SCRIPT_VERSION } from '../../src/main/renpy/live-story';
 import { renpySha256 } from '../../src/main/renpy/story';
 import { isProjectBundle } from '../../src/main/project-bundle';
 import type { LiveReaderEvent, LiveReaderStatus } from '../../src/shared/live-reader-api';
@@ -33,7 +33,7 @@ beforeEach(async () => {
     '# InkScene shared presentation screen.\nscreen say(who, what):\n    pass\nscreen inkscene_pending_background():\n    pass\nscreen history():\n    pass\n');
   launch.mockImplementation((_sdk, _dir, _logs, _report, options) => new Promise(resolve => {
     exitGame = () => resolve({ ok: true });
-    options.onStarted();
+    options.onStarted({exitCode:0});
   }));
   reader = new LiveReader({ dataDirectory, validateProject, validateImage: () => null, fontResources: () => '',
     resolveSdk: async () => ({} as never) });
@@ -54,6 +54,44 @@ afterEach(async () => {
   reader.disconnect();
   exitGame?.();
   await fs.rm(dataDirectory, { recursive: true, force: true });
+});
+
+it.each([true, false])('commits chapter selection only on a visible native frame (mounted %s)', async mounted => {
+  exitGame();
+  await reader.stop(id);
+  const observed: LiveReaderEvent[] = [];
+  await new Promise<void>((resolve,reject)=>reader.start(project,event=>{
+    observed.push(event);
+    if (event.kind==='started') resolve();
+    if (event.kind==='closed') reject(Error(event.error));
+  },true,{handle:'1',pid:1,fullscreen:()=>false,toggle:()=>{}},undefined,{index:1}));
+  const config=JSON.parse(await fs.readFile(path.join(directory,'inkscene-live-session.json'),'utf8'));
+  expect(config.startingOrdinal).toBe(1);
+  const post = async (route:string, data:unknown) => {
+    const response=await fetch(config.origin+'/v1/'+route,{method:'POST',headers:{
+      Authorization:'Bearer '+config.token,'X-InkScene-Session':config.sessionId,
+      'X-InkScene-Project':Buffer.from(config.projectId).toString('base64url'),
+      'X-InkScene-Source':config.sourceFingerprint, 'Content-Type':'application/json'
+    },body:JSON.stringify(data)});
+    expect(response.ok).toBe(true);
+    await response.json();
+  };
+  const {ordinal,chapterId,paragraphId,segmentIndex}=createLiveStory(project).units[1];
+  await post('progress',{ordinal,chapterId,paragraphId,segmentIndex,kind:'resume',sequence:1});
+  const pages=()=>observed.filter(e=>e.kind==='progress');
+  expect(pages()).toHaveLength(0);
+  expect((await reader.recoverLast())?.readingProgress.paragraphIdx).toBe(0);
+  if (mounted) {
+    await post('reader-event',{kind:'mounted',sequence:1});
+    await post('reader-event',{kind:'mounted',sequence:2});
+    expect(pages()).toHaveLength(1);
+    expect((await reader.recoverLast())?.readingProgress.paragraphIdx).toBe(1);
+  } else {
+    exitGame();
+    await reader.stop(config.sessionId);
+    expect(pages()).toHaveLength(0);
+    expect((await reader.recoverLast())?.readingProgress.paragraphIdx).toBe(0);
+  }
 });
 
 it('upgrades a cached say screen without duplicating definitions or dropping history', async () => {

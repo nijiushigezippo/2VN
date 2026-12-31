@@ -8,9 +8,11 @@ describe('默认阅读引擎设置（向后兼容）', () => {
     expect(parsed.schemaVersion).toBe(1);
   });
 
-  it('保留用户显式选择的经典阅读器', () => {
-    const parsed = AppSettingsSchema.parse({ schemaVersion: 1, readingEngine: 'classic' });
-    expect(parsed.readingEngine).toBe('classic');
+  it('迁移旧版阅读偏好，保留窗口设置并移除旧字号', () => {
+    const parsed = AppSettingsSchema.parse({ schemaVersion: 1, readingEngine: 'classic', fontSize:18, separateReader:true });
+    expect(parsed.readingEngine).toBe('live');
+    expect(parsed.separateReader).toBe(true);
+    expect(parsed).not.toHaveProperty('fontSize');
   });
 
   it('可以保存并再次解析实时阅读设置，不改变其他既有字段', () => {

@@ -1,3 +1,4 @@
+import type { LiveProgress } from './live-reader-api';
 import type { Character, Project, Scene } from './schema';
 import { readingPosition, sameBook } from './reading-progress';
 
@@ -29,10 +30,29 @@ export function storyVersion(saved: Project, latest: Project | null, preferFile 
   return assets === current ? assets : { ...assets, readingProgress: current.readingProgress };
 }
 
-export function storyAt(book: Project, index: number, restart = false): Project {
-  const p = book.novel.paragraphs[index];
-  if (!p) return book;
-  const readingProgress = readingPosition(book, index, p.start);
-  if (restart) delete readingProgress.finished;
+// IPC clones the entire project even for a local bookmark. Compare JSON data
+// without serializing large books (or embedded artwork) into temporary strings.
+function sameData(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = a as Record<string, unknown>, right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length &&
+    keys.every(k => Object.hasOwn(right, k) && sameData(left[k], right[k]));
+}
+
+export function hasStoryEdits(saved: Project, current: Project) {
+  if (saved === current) return false;
+  const { readingProgress: _a, updatedAt: _b, ...before } = saved;
+  const { readingProgress: _c, updatedAt: _d, ...after } = current;
+  return !sameData(before, after);
+}
+
+// Keep the recovery snapshot and the renderer bookmark on the same page.
+export function displayedStoryPage(book: Project, index: number,
+    page: Pick<LiveProgress, 'sourceStart' | 'sourceEnd' | 'furthestSourceStart' | 'finished' | 'displayed' | 'kind'>): Project {
+  const readingProgress = readingPosition(book, index, page.sourceStart, page.furthestSourceStart,
+    page.finished, undefined, page.sourceEnd, page.displayed);
+  if (page.kind === 'load' && !page.finished) delete readingProgress.finished;
   return { ...book, readingProgress };
 }
